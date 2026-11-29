@@ -5,6 +5,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.view.children
 import de.felsernet.android.eiskalt.R
 import de.felsernet.android.eiskalt.base.BaseViewHolder
@@ -23,10 +24,12 @@ class ItemViewHolder(itemView: View,
 
     private var isTemplate = false
     private val imageViewIcon: ImageView = itemView.findViewById(R.id.imageViewIcon)
+    private val textViewName: TextView = itemView.findViewById(R.id.textViewName)
     private val greyFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
 
     override fun bind(obj: Item) {
         super.bind(obj)
+        textViewName.text = displayText(obj)
         isTemplate = obj.deletedAt != null
 
         // not on the row itself: its alpha is used by the RecyclerView animations (fade in when unfolded)
@@ -42,4 +45,10 @@ class ItemViewHolder(itemView: View,
     }
 
     override fun isSwipeAllowed(): Boolean = !isTemplate
+
+    // all item fields in one line, e.g. "Brand Product Variant", empty fields are left out
+    private fun displayText(item: Item): String {
+        val text = listOf(item.brand, item.name, item.variant).filter { it.isNotBlank() }.joinToString(" ")
+        return text
+    }
 }

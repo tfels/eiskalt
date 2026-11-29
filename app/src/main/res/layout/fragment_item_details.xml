@@ -12,13 +12,37 @@
         android:padding="16dp">
 
         <TextView
-            android:id="@+id/textViewNameLabel"
+            android:id="@+id/textViewBrandLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/details_name_label"
+            android:text="@string/item_brand_label"
             android:textSize="18sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <EditText
+            android:id="@+id/editTextBrand"
+            android:inputType="textCapSentences"
+            android:importantForAutofill="no"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:hint="@string/item_brand_hint"
+            android:textSize="18sp"
+            app:layout_constraintStart_toEndOf="@id/textViewBrandLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/textViewBrandLabel"
+            app:layout_constraintBottom_toBottomOf="@id/textViewBrandLabel" />
+
+        <TextView
+            android:id="@+id/textViewNameLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/item_product_label"
+            android:textSize="18sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/editTextBrand"
+            android:layout_marginTop="16dp" />
 
         <EditText
             android:id="@+id/editTextName"
@@ -27,12 +51,36 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:hint="@string/details_name_hint"
+            android:hint="@string/item_product_hint"
             android:textSize="18sp"
             app:layout_constraintStart_toEndOf="@id/textViewNameLabel"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/textViewNameLabel"
             app:layout_constraintBottom_toBottomOf="@id/textViewNameLabel" />
+
+        <TextView
+            android:id="@+id/textViewVariantLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/item_variant_label"
+            android:textSize="18sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/editTextName"
+            android:layout_marginTop="16dp" />
+
+        <EditText
+            android:id="@+id/editTextVariant"
+            android:inputType="textCapSentences"
+            android:importantForAutofill="no"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:hint="@string/item_variant_hint"
+            android:textSize="18sp"
+            app:layout_constraintStart_toEndOf="@id/textViewVariantLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/textViewVariantLabel"
+            app:layout_constraintBottom_toBottomOf="@id/textViewVariantLabel" />
 
         <TextView
             android:id="@+id/textViewQuantityLabel"
@@ -41,7 +89,7 @@
             android:text="@string/item_quantity_label"
             android:textSize="18sp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/editTextName"
+            app:layout_constraintTop_toBottomOf="@id/editTextVariant"
             android:layout_marginTop="16dp" />
 
         <EditText

@@ -62,6 +62,8 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
     override fun setupSpecificGuiElements(obj: Item) {
         // Set up UI
         binding.editTextQuantity.setText(obj.quantity.toString())
+        binding.editTextBrand.setText(obj.brand)
+        binding.editTextVariant.setText(obj.variant)
 
         createdAt = obj.createdAt
         showCreatedAt()
@@ -123,6 +125,8 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
         val updatedQuantityText = binding.editTextQuantity.text.toString().trim()
         val updatedQuantity = updatedQuantityText.toIntOrNull() ?: 0
         obj.quantity = updatedQuantity
+        obj.brand = binding.editTextBrand.text.toString().trim()
+        obj.variant = binding.editTextVariant.text.toString().trim()
         obj.createdAt = createdAt
 
         // Update the group based on spinner selection
