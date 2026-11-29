@@ -1,11 +1,39 @@
+# Dependabot version updates: monthly pull requests for new versions.
+# Minor and patch updates are grouped into one pull request per ecosystem,
+# major updates come as single pull requests (they may need code changes).
+# Security updates are switched on in the repository settings, not here.
 version: 2
+
 updates:
-  # keep the actions used in .github/workflows up to date
-  - package-ecosystem: github-actions
-    directory: /
+  # Gradle: plugins and libraries, including gradle/libs.versions.toml
+  - package-ecosystem: "gradle"
+    directory: "/"
     schedule:
-      interval: monthly
-    # one pull request for all action updates
+      interval: "monthly"
+    commit-message:
+      prefix: "build"
     groups:
-      github-actions:
-        patterns: ['*']
+      gradle-minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # GitHub Actions used in .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "github"
+    groups:
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # npm packages of the Firestore rules tests
+  - package-ecosystem: "npm"
+    directory: "/firebase"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "firebase"
+    groups:
+      npm-minor-and-patch:
+        update-types: ["minor", "patch"]
