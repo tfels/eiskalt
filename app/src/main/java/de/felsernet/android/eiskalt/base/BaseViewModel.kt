@@ -164,6 +164,7 @@ abstract class BaseViewModel<T : BaseDataClass>(application: Application) : Andr
                     _list.value = _list.value.insertSorted(obj)
                     onCreated(obj)
                 }
+                onSaved(obj)
                 rebuildDisplayList()
 
                 _navigateBack.emit(Unit)
@@ -203,6 +204,11 @@ abstract class BaseViewModel<T : BaseDataClass>(application: Application) : Andr
      * Called after a new object was saved to the DB
      */
     protected open fun onCreated(obj: T) {}
+
+    /**
+     * Called after a new or changed object was saved to the DB
+     */
+    protected open fun onSaved(obj: T) {}
 
     /**
      * Called after an object was deleted from the DB (e.g. to remember it)
