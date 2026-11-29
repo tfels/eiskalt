@@ -39,8 +39,8 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
 
     private var groupAdapter: ArrayAdapter<String>? = null
     private lateinit var groups: List<Group>
-    // the creation date shown and chosen in the ui, written to the item when saving
-    private var createdAt: Date? = null
+    // the storage date shown and chosen in the ui, written to the item when saving
+    private var storedAt: Date? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -65,9 +65,13 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
         binding.editTextBrand.setText(obj.brand)
         binding.editTextVariant.setText(obj.variant)
 
-        createdAt = obj.createdAt
-        showCreatedAt()
-        binding.textViewCreatedAt.setOnClickListener { chooseCreatedAt() }
+        storedAt = obj.storedAt
+        showStoredAt()
+        binding.textViewStoredAt.setOnClickListener { chooseStoredAt() }
+
+        // the creation date is only shown (items created before it existed have none)
+        binding.textViewCreatedAt.text = obj.createdAt?.let { formatDate(it) }
+            ?: getString(R.string.item_created_unknown)
 
         // Load groups and set up spinner
         setupGroupSpinner(obj)
@@ -105,19 +109,21 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
         }
     }
 
-    private fun showCreatedAt() {
-        binding.textViewCreatedAt.text = createdAt?.let { DateFormat.getDateInstance(DateFormat.MEDIUM).format(it) }
-            ?: getString(R.string.item_created_not_set)
+    private fun formatDate(date: Date): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(date)
+
+    private fun showStoredAt() {
+        binding.textViewStoredAt.text = storedAt?.let { formatDate(it) }
+            ?: getString(R.string.item_stored_not_set)
     }
 
-    // choose the creation date, starting with the current one (or today if not set)
-    private fun chooseCreatedAt() {
+    // choose the storage date, starting with the current one (or today if not set)
+    private fun chooseStoredAt() {
         val calendar = Calendar.getInstance()
-        createdAt?.let { calendar.time = it }
+        storedAt?.let { calendar.time = it }
         DatePickerDialog(requireContext(), { _, year, month, day ->
             calendar.set(year, month, day)
-            createdAt = calendar.time
-            showCreatedAt()
+            storedAt = calendar.time
+            showStoredAt()
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
     }
 
@@ -127,7 +133,7 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
         obj.quantity = updatedQuantity
         obj.brand = binding.editTextBrand.text.toString().trim()
         obj.variant = binding.editTextVariant.text.toString().trim()
-        obj.createdAt = createdAt
+        obj.storedAt = storedAt
 
         // Update the group based on spinner selection
         val selectedPosition = binding.spinnerGroup.selectedItemPosition

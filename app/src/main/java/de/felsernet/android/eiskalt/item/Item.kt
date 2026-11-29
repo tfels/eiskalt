@@ -13,13 +13,14 @@ data class Item(
     var groupId: String? = null,
     override var icon: IconInfo? = null,
     override var comment: String = "",
+    var storedAt: Date? = Date(),   // when the item was stored (e.g. frozen), set by the user, today for a new item
 
     // metadata
     override var id: String = "",
-    var createdAt: Date? = Date(),  // a new item is created today, can be changed by the user
+    var createdAt: Date? = Date(),
     var deletedAt: Date? = null     // only set in lists/<id>/deleted (recently deleted items)
 ) : Serializable, BaseDataClass {
 
-    // used by Firestore: items saved before the creation date existed have none (null)
-    constructor() : this("", "", "", 0, null, null, "", "", null, null)
+    // used by Firestore: items saved before a date existed have none (null)
+    constructor() : this("", "", "", 0, null, null, "", null, "", null, null)
 }
