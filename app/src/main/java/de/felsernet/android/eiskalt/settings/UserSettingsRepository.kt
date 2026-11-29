@@ -202,6 +202,15 @@ object UserSettingsRepository {
     }
 
     /**
+     * How items are shown on this device; only stored locally (each device can use another one)
+     */
+    fun getItemCardStyle(): ItemCardStyle = ItemCardStyle.fromString(UserSettingsCache.getItemCardStyle())
+
+    fun saveItemCardStyle(style: ItemCardStyle) {
+        UserSettingsCache.setItemCardStyle(style.value)
+    }
+
+    /**
      * Id of the household used on this device; only stored locally (each device can use another one)
      */
     fun getActiveHouseholdId(): String? = UserSettingsCache.getActiveHousehold()

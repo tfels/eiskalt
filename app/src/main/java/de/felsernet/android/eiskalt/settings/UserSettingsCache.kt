@@ -13,6 +13,7 @@ object UserSettingsCache {
     private const val PREFS_NAME = "EiskaltPrefs"
     private const val KEY_LAST_VIEWED_LIST = "last_viewed_list"
     private const val KEY_SYNC_LAST_VIEWED_LIST = "sync_last_viewed_list"
+    private const val KEY_ITEM_CARD_STYLE = "item_card_style"
     private const val KEY_COLLAPSED_GROUPS_PREFIX = "collapsed_groups_"   // + list id
     private const val KEY_ACTIVE_HOUSEHOLD = "active_household"
 
@@ -41,6 +42,15 @@ object UserSettingsCache {
 
     fun isSyncLastViewedList(): Boolean {
         return sharedPreferences.getBoolean(KEY_SYNC_LAST_VIEWED_LIST, false)
+    }
+
+    /** How an item is shown on this device, see ItemCardStyle (only stored locally, not in the DB) */
+    fun setItemCardStyle(value: String) {
+        sharedPreferences.edit { putString(KEY_ITEM_CARD_STYLE, value) }
+    }
+
+    fun getItemCardStyle(): String? {
+        return sharedPreferences.getString(KEY_ITEM_CARD_STYLE, null)
     }
 
     /** Local cache of the folded groups of a list (stored in the DB) */
