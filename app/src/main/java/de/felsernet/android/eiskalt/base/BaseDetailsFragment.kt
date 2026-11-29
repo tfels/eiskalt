@@ -108,6 +108,17 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
         }
     }
 
+    // Forget the views of the destroyed view: when the fragment comes back (e.g. from the settings)
+    // onViewCreated has to look up the new ones, otherwise saving would read the old input
+    override fun onDestroyView() {
+        super.onDestroyView()
+        buttonSave = null
+        editTextName = null
+        textViewId = null
+        recyclerViewIcons = null
+        editTextComment = null
+    }
+
     // setup the recyclerView for selecting an item
     protected fun setupIconSelector() {
         if(recyclerViewIcons == null)
