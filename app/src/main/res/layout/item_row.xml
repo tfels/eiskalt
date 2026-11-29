@@ -26,13 +26,32 @@
             android:contentDescription="@string/row_icon_desc"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/textViewName"
+        <!-- one line: all fields in textViewName; two lines (ItemCardStyle):
+             the product, below it brand and variant (hidden when both are empty) -->
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textSize="16sp"
-            android:textColor="?android:textColorPrimary" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/textViewName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="?android:textColorPrimary" />
+
+            <TextView
+                android:id="@+id/textViewDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="?android:textColorSecondary"
+                android:visibility="gone"
+                tools:text="Brand · Variant"
+                tools:visibility="visible" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/textViewQuantity"
