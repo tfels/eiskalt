@@ -108,6 +108,8 @@
     <!-- Settings strings -->
     <string name="settings_sync_last_viewed_list">Save last opened list in DB</string>
     <string name="settings_sync_last_viewed_list_description">Reopen the same list on all your devices.</string>
+    <string name="settings_section_account">Settings for all your devices</string>
+    <string name="settings_section_device">Settings for this device only</string>
     <string name="settings_item_card_style">Item display</string>
     <string name="settings_item_card_style_one_line">One line</string>
     <string name="settings_item_card_style_two_lines">Two lines</string>

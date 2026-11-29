@@ -7,6 +7,15 @@
     android:padding="24dp"
     tools:context=".settings.SettingsFragment">
 
+    <!-- settings stored in the DB, the same on all devices of the user -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="@string/settings_section_account"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
+        android:textColor="?attr/colorPrimary" />
+
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/switchSyncLastViewedList"
         android:layout_width="match_parent"
@@ -19,7 +28,21 @@
         android:text="@string/settings_sync_last_viewed_list_description"
         android:textColor="@color/text_secondary_grey"
         android:textSize="12sp"
-        android:layout_marginBottom="24dp" />
+        android:layout_marginBottom="16dp" />
+
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp" />
+
+    <!-- settings stored only on this device -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="@string/settings_section_device"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
+        android:textColor="?attr/colorPrimary" />
 
     <!-- dropdown with one entry per ItemCardStyle, filled in SettingsFragment -->
     <com.google.android.material.textfield.TextInputLayout
