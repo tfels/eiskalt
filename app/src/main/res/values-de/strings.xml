@@ -107,6 +107,11 @@
     <!-- Settings strings -->
     <string name="settings_sync_last_viewed_list">Zuletzt geöffnete Liste in der DB speichern</string>
     <string name="settings_sync_last_viewed_list_description">Auf allen deinen Geräten dieselbe Liste wieder öffnen.</string>
+    <string name="settings_section_account">Einstellungen für alle deine Geräte</string>
+    <string name="settings_section_device">Einstellungen nur für dieses Gerät</string>
+    <string name="settings_item_card_style">Darstellung der Artikel</string>
+    <string name="settings_item_card_style_one_line">Einzeilig</string>
+    <string name="settings_item_card_style_two_lines">Zweizeilig</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_save">Speichern</string>
     <!-- DB Statistics strings -->

@@ -1,29 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the icon is loaded asynchronously into the ImageView (Coil), so no compound drawable -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- each item is a card of its own, the quantity is shown as a badge at the end -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:ignore="UseCompoundDrawables"
+    style="?attr/materialCardViewElevatedStyle"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:padding="8dp"
-    android:gravity="center_vertical"
-    android:foreground="?android:attr/selectableItemBackground">
+    android:layout_marginHorizontal="8dp"
+    android:layout_marginVertical="3dp">
 
-    <ImageView
-        android:id="@+id/imageViewIcon"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginEnd="8dp"
-        android:contentDescription="@string/row_icon_desc"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/textViewName"
-        android:layout_width="0dp"
+    <!-- the icon is loaded asynchronously into the ImageView (Coil), so no compound drawable -->
+    <LinearLayout
+        tools:ignore="UseCompoundDrawables"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:textSize="16sp"
-        android:textColor="?android:textColorPrimary" />
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp"
+        android:gravity="center_vertical">
 
-</LinearLayout>
+        <ImageView
+            android:id="@+id/imageViewIcon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/row_icon_desc"
+            android:visibility="gone" />
+
+        <!-- one line: all fields in textViewName; two lines (ItemCardStyle):
+             the product, below it brand and variant (hidden when both are empty) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/textViewName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="?android:textColorPrimary" />
+
+            <TextView
+                android:id="@+id/textViewDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="?android:textColorSecondary"
+                android:visibility="gone"
+                tools:text="Brand · Variant"
+                tools:visibility="visible" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/textViewQuantity"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:minWidth="28dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:gravity="center"
+            android:background="@drawable/bg_quantity_badge"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSecondaryContainer"
+            tools:text="3" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
