@@ -1,10 +1,12 @@
 name: CI
 
+# only main and pull requests into main; other branches can be started by hand (Actions tab)
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
-    branches: ['**']
+    branches: [main]
+  workflow_dispatch:
 
 # cancel a still running CI of the same branch / PR when a newer commit is pushed
 concurrency:
