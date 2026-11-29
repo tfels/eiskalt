@@ -1,17 +1,19 @@
 name: Firestore Rules
 
-# only when the rules, their tests or this workflow change
+# only when the rules, their tests or this workflow change, on main and pull requests into main;
+# other branches can be started by hand (Actions tab)
 on:
   push:
-    branches: ['**']
+    branches: [main]
     paths:
       - 'firebase/**'
       - '.github/workflows/firestore-rules.yml'
   pull_request:
-    branches: ['**']
+    branches: [main]
     paths:
       - 'firebase/**'
       - '.github/workflows/firestore-rules.yml'
+  workflow_dispatch:
 
 # cancel a still running test of the same branch / PR when a newer commit is pushed
 concurrency:
