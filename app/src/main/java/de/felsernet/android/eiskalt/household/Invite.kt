@@ -1,6 +1,7 @@
 package de.felsernet.android.eiskalt.household
 
 import java.util.Date
+import java.util.concurrent.TimeUnit
 
 /**
  * An invite to a household (invites/{id}): the user with this (verified) e-mail address
@@ -16,7 +17,15 @@ data class Invite(
     val householdName: String = "",
     val invitedByName: String = ""
 ) {
+    companion object {
+        // expired invites are still shown to the members for a while before they are deleted
+        const val DELETE_AFTER_DAYS = 7L
+    }
+
     fun isExpired(now: Date = Date()) = !expiresAt.after(now)
+
+    fun isDueForDeletion(now: Date = Date()) =
+        isExpired(Date(now.time - TimeUnit.DAYS.toMillis(DELETE_AFTER_DAYS)))
 }
 
 /**

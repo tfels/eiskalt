@@ -292,6 +292,30 @@ object HouseholdRepository {
     }
 
     /**
+     * Delete the expired invites of all households of the user (from the last load), so the
+     * e-mail addresses of invited users are not kept longer than needed (see the privacy policy).
+     * Done by the app, as a TTL policy in Firestore would need a billing plan.
+     * A failure is only logged, the next start tries again.
+     */
+    suspend fun deleteExpiredInvites() {
+        try {
+            val db = FirebaseFirestore.getInstance()
+            val expired = households.flatMap { getInvites(it.id) }.filter { it.isDueForDeletion() }
+            if (expired.isEmpty()) return
+
+            val batch = db.batch()
+            expired.forEach { batch.delete(db.collection(COLLECTION_INVITES).document(it.id)) }
+            batch.commit().await()
+            BaseRepository.writeOperations++
+            AppLog.i(TAG, "Deleted ${expired.size} expired invites")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.e(TAG, "Failed to delete the expired invites", e)
+        }
+    }
+
+    /**
      * Load the open (not expired) invites for the signed-in user (by the e-mail address of the account),
      * the one expiring first first
      */

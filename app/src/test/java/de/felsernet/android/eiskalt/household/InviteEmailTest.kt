@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Date
+import java.util.concurrent.TimeUnit
 
 class InviteEmailTest {
 
@@ -38,5 +39,15 @@ class InviteEmailTest {
         assertFalse(Invite("i1", "h1", "erin@example.com", Date(2_000_000)).isExpired(now))
         assertTrue(Invite("i1", "h1", "erin@example.com", Date(1_000_000)).isExpired(now))
         assertTrue(Invite("i1", "h1", "erin@example.com", Date(500_000)).isExpired(now))
+    }
+
+    @Test
+    fun inviteIsDeletedAWeekAfterExpiry() {
+        val expiresAt = Date(1_000_000)
+        val invite = Invite("i1", "h1", "erin@example.com", expiresAt)
+        val keep = TimeUnit.DAYS.toMillis(Invite.DELETE_AFTER_DAYS)
+        assertFalse(invite.isDueForDeletion(expiresAt))
+        assertFalse(invite.isDueForDeletion(Date(expiresAt.time + keep - 1)))
+        assertTrue(invite.isDueForDeletion(Date(expiresAt.time + keep)))
     }
 }

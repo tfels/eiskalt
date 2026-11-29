@@ -64,11 +64,15 @@ class MainActivity : AppCompatActivity() {
             Snackbar.make(binding.root, error, Snackbar.LENGTH_LONG).show()
         }
 
-        // Load the household of the user after signing in (the lists wait for it)
+        // Load the household of the user after signing in (the lists wait for it), then clean up
+        // the expired invites of the user's households,
         // and the invites for the user, forget them after signing out
         AuthManager.authState.observe(this) { authState ->
             if (authState is AuthManager.AuthState.Authenticated) {
-                lifecycleScope.launch { HouseholdRepository.loadActiveHousehold() }
+                lifecycleScope.launch {
+                    HouseholdRepository.loadActiveHousehold()
+                    HouseholdRepository.deleteExpiredInvites()
+                }
                 lifecycleScope.launch { HouseholdRepository.loadMyInvites() }
             } else {
                 HouseholdRepository.reset()

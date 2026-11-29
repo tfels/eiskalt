@@ -6,7 +6,7 @@
 
 ## Deutsch
 
-Stand: 29.11.2026
+Stand: 30.11.2026
 
 ### Verantwortlicher
 
@@ -22,7 +22,7 @@ Eiskalt ist eine private, nicht kommerzielle Open-Source-App. Sie enthält keine
 
 - **Konto:** Bei der Anmeldung mit einem Google-Konto werden Nutzer-ID, E-Mail-Adresse und Anzeigename verarbeitet.
 - **Inhalte:** Was du in der App eingibst (Haushalte, Listen, Artikel, Kommentare, Einstellungen), wird gespeichert und zwischen deinen Geräten und den Mitgliedern deines Haushalts synchronisiert. Eine Kopie liegt lokal auf dem Gerät, damit die App auch offline funktioniert.
-- **Einladungen:** Lädst du jemanden ein, wird dessen E-Mail-Adresse gespeichert, bis die Einladung angenommen wird oder abläuft.
+- **Einladungen:** Lädst du jemanden ein, wird dessen E-Mail-Adresse gespeichert, bis die Einladung angenommen wird, höchstens aber bis eine Woche nach ihrem Ablauf.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App), für die E-Mail-Adresse eingeladener Personen Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, Mitglieder einzuladen).
 
@@ -42,7 +42,7 @@ Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenü
 
 ## English
 
-Last updated: 29 November 2026
+Last updated: 30 November 2026
 
 ### Controller
 
@@ -58,7 +58,7 @@ Eiskalt is a private, non-commercial open-source app. It contains no ads, no tra
 
 - **Account:** Signing in with a Google account processes your user ID, e-mail address and display name.
 - **Content:** What you enter in the app (households, lists, items, comments, settings) is stored and synced between your devices and the members of your household. A copy is kept on the device so the app works offline.
-- **Invitations:** If you invite someone, their e-mail address is stored until the invitation is accepted or expires.
+- **Invitations:** If you invite someone, their e-mail address is stored until the invitation is accepted, at most until one week after it expires.
 
 Legal basis is Art. 6(1)(b) GDPR (providing the app); for the e-mail address of invited persons Art. 6(1)(f) GDPR (legitimate interest in inviting members).
 
