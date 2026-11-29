@@ -78,10 +78,11 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
             // Navigation is handled after successful save
         }
 
-        // Handle back button press to save changes
+        // Back (and the up arrow, see MainActivity) saves like the Save button: the screen is only
+        // left after a successful save (navigateBack), so invalid input is not lost and the
+        // screen is not left twice
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
             saveChanges()
-            findNavController().navigateUp()
         }
 
         // Collect all flows in a single repeatOnLifecycle block
