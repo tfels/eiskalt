@@ -1,0 +1,32 @@
+name: Dependency Submission
+
+# sends the Gradle dependencies to GitHub's dependency graph (used by Dependabot alerts);
+# replaces GitHub's "Automatic dependency submission", so it only runs for main
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to submit the dependency graph
+
+env:
+  JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF8
+
+jobs:
+  dependency-submission:
+    name: Dependency-Submission
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      # resolves the dependencies of all Gradle configurations and submits them
+      - name: Generate and submit dependency graph
+        uses: gradle/actions/dependency-submission@v6
