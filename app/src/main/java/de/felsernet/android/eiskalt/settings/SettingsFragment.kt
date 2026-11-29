@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.addCallback
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import de.felsernet.android.eiskalt.databinding.FragmentSettingsBinding
@@ -34,17 +35,22 @@ class SettingsFragment : Fragment() {
         val settings = UserSettingsRepository.getCachedSettings()
         binding.switchSyncLastViewedList.isChecked = settings.syncLastViewedList
 
-        binding.buttonSave.setOnClickListener {
-            val userSettings = UserSettingsRepository.UserSettings(
-                syncLastViewedList = binding.switchSyncLastViewedList.isChecked
-            )
-            UserSettingsRepository.saveSettings(userSettings)
-            findNavController().navigateUp()
-        }
+        binding.buttonSave.setOnClickListener { saveAndClose() }
+
+        // Back (and the up arrow, see MainActivity) saves like the details screens do
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { saveAndClose() }
 
         binding.buttonCancel.setOnClickListener {
             findNavController().navigateUp()
         }
+    }
+
+    private fun saveAndClose() {
+        val userSettings = UserSettingsRepository.UserSettings(
+            syncLastViewedList = binding.switchSyncLastViewedList.isChecked
+        )
+        UserSettingsRepository.saveSettings(userSettings)
+        findNavController().navigateUp()
     }
 
     override fun onDestroyView() {
