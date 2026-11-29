@@ -35,61 +35,13 @@
             app:layout_constraintBottom_toBottomOf="@id/textViewNameLabel" />
 
         <TextView
-            android:id="@+id/textViewIdLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/details_id_label"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary_grey"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/editTextName" />
-
-        <TextView
-            android:id="@+id/textViewId"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary_grey"
-            app:layout_constraintStart_toEndOf="@id/textViewIdLabel"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/textViewIdLabel"
-            app:layout_constraintBottom_toBottomOf="@id/textViewIdLabel" />
-
-        <!-- creation date, small like the ID -->
-        <TextView
-            android:id="@+id/textViewCreatedAtLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/item_created_label"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary_grey"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/textViewCreatedAt"
-            app:layout_constraintBottom_toBottomOf="@id/textViewCreatedAt" />
-
-        <!-- tap to choose the date -->
-        <TextView
-            android:id="@+id/textViewCreatedAt"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:textSize="12sp"
-            app:layout_constraintStart_toEndOf="@id/textViewCreatedAtLabel"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/textViewId" />
-
-        <TextView
             android:id="@+id/textViewQuantityLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/item_quantity_label"
             android:textSize="18sp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/textViewCreatedAt"
+            app:layout_constraintTop_toBottomOf="@id/editTextName"
             android:layout_marginTop="16dp" />
 
         <EditText
@@ -183,6 +135,55 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/editTextComment" />
+
+        <!-- secondary information, small and grey below the form -->
+        <TextView
+            android:id="@+id/textViewCreatedAtLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/item_created_label"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary_grey"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/textViewCreatedAt"
+            app:layout_constraintBottom_toBottomOf="@id/textViewCreatedAt" />
+
+        <!-- tap to choose the date -->
+        <TextView
+            android:id="@+id/textViewCreatedAt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="16dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:textSize="12sp"
+            app:layout_constraintStart_toEndOf="@id/textViewCreatedAtLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/buttonSave" />
+
+        <TextView
+            android:id="@+id/textViewIdLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/details_id_label"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary_grey"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/textViewCreatedAt" />
+
+        <TextView
+            android:id="@+id/textViewId"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary_grey"
+            app:layout_constraintStart_toEndOf="@id/textViewIdLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/textViewIdLabel"
+            app:layout_constraintBottom_toBottomOf="@id/textViewIdLabel" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>
