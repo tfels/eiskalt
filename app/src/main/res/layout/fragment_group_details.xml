@@ -35,35 +35,13 @@
             app:layout_constraintBottom_toBottomOf="@id/textViewNameLabel" />
 
         <TextView
-            android:id="@+id/textViewIdLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/details_id_label"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary_grey"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/editTextName" />
-
-        <TextView
-            android:id="@+id/textViewId"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary_grey"
-            app:layout_constraintStart_toEndOf="@id/textViewIdLabel"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/textViewIdLabel"
-            app:layout_constraintBottom_toBottomOf="@id/textViewIdLabel" />
-
-        <TextView
             android:id="@+id/textViewIconLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/details_icon_label"
             android:textSize="18sp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/textViewId"
+            app:layout_constraintTop_toBottomOf="@id/editTextName"
             android:layout_marginTop="16dp" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -149,6 +127,15 @@
             app:layout_constraintTop_toBottomOf="@id/textViewUsageCount"
             tools:text="• Pizza (Freezer)\n• Peas (Freezer)"
             tools:visibility="visible" />
+
+        <include
+            layout="@layout/view_details_metadata"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/textViewUsageItems" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>

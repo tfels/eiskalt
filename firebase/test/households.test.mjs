@@ -120,22 +120,31 @@ describe('member of the household', () => {
   test('can create a list with its first item in one batch', async () => {
     const db = signedInAs(MEMBER);
     const batch = db.batch();
-    batch.set(db.doc('households/h1/lists/l2'), { name: 'Fridge' });
+    batch.set(db.doc('households/h1/lists/l2'), { name: 'Fridge', modifiedBy: MEMBER });
     batch.set(db.doc('households/h1/lists/l2/items/i1'), { name: 'Milk', modifiedBy: MEMBER });
     await assertSucceeds(batch.commit());
   });
 
-  test('items: must be saved with the own uid as modifiedBy', async () => {
+  for (const [kind, existing, created] of [
+    ['lists', 'households/h1/lists/l1', 'households/h1/lists/l2'],
+    ['items', 'households/h1/lists/l1/items/i1', 'households/h1/lists/l1/items/i2'],
+    ['groups', 'households/h1/groups/g1', 'households/h1/groups/g2'],
+  ]) {
+    test(`${kind}: must be saved with the own uid as modifiedBy`, async () => {
+      const db = signedInAs(MEMBER);
+      await assertFails(db.doc(created).set({ name: 'new' }));
+      await assertFails(db.doc(created).set({ name: 'new', modifiedBy: OWNER }));
+      await assertSucceeds(db.doc(created).set({ name: 'new', modifiedBy: MEMBER }));
+      await assertFails(db.doc(existing).set({ name: 'changed' }));
+      await assertFails(db.doc(existing).set({ name: 'changed', modifiedBy: OWNER }));
+      await assertSucceeds(db.doc(existing).set({ name: 'changed', modifiedBy: MEMBER }));
+      // deleting needs no modifier
+      await assertSucceeds(db.doc(existing).delete());
+    });
+  }
+
+  test('recently deleted items keep the modifier of the item', async () => {
     const db = signedInAs(MEMBER);
-    const item = 'households/h1/lists/l1/items/i1';
-    const newItem = 'households/h1/lists/l1/items/i2';
-    await assertFails(db.doc(newItem).set({ name: 'new' }));
-    await assertFails(db.doc(newItem).set({ name: 'new', modifiedBy: OWNER }));
-    await assertFails(db.doc(item).set({ name: 'changed' }));
-    await assertFails(db.doc(item).set({ name: 'changed', modifiedBy: OWNER }));
-    await assertSucceeds(db.doc(item).set({ name: 'changed', modifiedBy: MEMBER }));
-    // deleting needs no modifier, recently deleted entries keep the one of the item
-    await assertSucceeds(db.doc(item).delete());
     await assertSucceeds(db.doc('households/h1/lists/l1/deleted/d2').set({ name: 'Peas', modifiedBy: OWNER }));
   });
 });

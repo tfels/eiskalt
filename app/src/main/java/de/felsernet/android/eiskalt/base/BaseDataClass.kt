@@ -4,12 +4,19 @@ import com.google.firebase.firestore.Exclude
 import com.google.firebase.firestore.PropertyName
 import de.felsernet.android.eiskalt.log.AppLog
 import java.io.Serializable
+import java.util.Date
 
 interface BaseDataClass {
     var id: String
     var name: String
     var icon: IconInfo?
     var comment: String
+
+    // metadata
+    var createdAt: Date?
+    var createdBy: String?
+    var modifiedAt: Date?   // implementations annotate it with @get:ServerTimestamp
+    var modifiedBy: String?
 
     // We need "equals", because this interface is used in DiffUtil class,
     // so let the linter know we have the function.

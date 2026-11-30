@@ -15,11 +15,8 @@ import de.felsernet.android.eiskalt.base.BaseDetailsFragment
 import de.felsernet.android.eiskalt.databinding.FragmentItemDetailsBinding
 import de.felsernet.android.eiskalt.group.Group
 import de.felsernet.android.eiskalt.group.GroupRepository
-import de.felsernet.android.eiskalt.household.HouseholdRepository
-import de.felsernet.android.eiskalt.log.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
 
@@ -71,9 +68,6 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
         showStoredAt()
         binding.textViewStoredAt.setOnClickListener { chooseStoredAt() }
 
-        showHistory(obj, null)
-        loadMemberNames(obj)
-
         // Load groups and set up spinner
         setupGroupSpinner(obj)
     }
@@ -106,47 +100,6 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
                 throw e
             } catch (e: Exception) {
                 Toast.makeText(requireContext(), getString(R.string.item_groups_load_error, e.message), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private fun formatDate(date: Date): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(date)
-
-    // names: uid -> name of the household members, null while not loaded (only the dates are shown)
-    private fun showHistory(obj: Item, names: Map<String, String>?) {
-        // items created before the history existed have no creation date
-        binding.textViewCreatedAt.text = historyText(obj.createdAt, obj.createdBy, names)
-            ?: getString(R.string.item_created_unknown)
-
-        val modified = historyText(obj.modifiedAt, obj.modifiedBy, names)
-        binding.textViewModifiedAt.text = modified
-        val visibility = if (modified != null) View.VISIBLE else View.GONE
-        binding.textViewModifiedAt.visibility = visibility
-        binding.textViewModifiedAtLabel.visibility = visibility
-    }
-
-    private fun historyText(date: Date?, uid: String?, names: Map<String, String>?): String? {
-        val dateText = date?.let { formatDate(it) } ?: return null
-        if (uid == null || names == null)
-            return dateText
-        val name = names[uid] ?: getString(R.string.item_history_former_member)
-        return getString(R.string.item_history_by, dateText, name)
-    }
-
-    // the names are only additional information: without them the dates are still shown
-    private fun loadMemberNames(obj: Item) {
-        val household = HouseholdRepository.activeHousehold ?: return
-        if (obj.createdBy == null && obj.modifiedBy == null)
-            return
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val names = HouseholdRepository.getMembers(household.id).associate { it.uid to it.name }
-                showHistory(obj, names)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                AppLog.w("db", "Failed to load the household members", e)
             }
         }
     }
