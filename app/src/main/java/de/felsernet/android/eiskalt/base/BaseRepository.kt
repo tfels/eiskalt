@@ -1,6 +1,7 @@
 package de.felsernet.android.eiskalt.base
 
 import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -10,6 +11,7 @@ import de.felsernet.android.eiskalt.common.NetworkMonitor
 import de.felsernet.android.eiskalt.household.HouseholdRepository
 import de.felsernet.android.eiskalt.log.AppLog
 import kotlinx.coroutines.tasks.await
+import java.util.Date
 
 /**
  * Base repository class that provides common database operations and statistics management.
@@ -106,11 +108,12 @@ abstract class BaseRepository<T : BaseDataClass>(
      */
     open suspend fun save(obj: T) {
         //Ensure the object has an ID. If not, generate a new one.
-        if (obj.id.isBlank()) {
+        val isNew = obj.id.isBlank()
+        if (isNew) {
             obj.id = collectionRef.document().id
         }
 
-        collectionRef.document(obj.id).set(obj)
+        write(obj, isNew)
             .logFailure("save", obj.id)
             .trackPending(PendingWrites.Operation.SAVE, obj.name)
         writeOperations++
@@ -130,10 +133,41 @@ abstract class BaseRepository<T : BaseDataClass>(
      * Update an existing object in the collection
      */
     open suspend fun update(obj: T) {
-        collectionRef.document(obj.id).set(obj)
+        write(obj, isNew = false)
             .logFailure("update", obj.id)
             .trackPending(PendingWrites.Operation.UPDATE, obj.name)
         writeOperations++
+    }
+
+    /**
+     * Whether saving sets who created and changed the object (see write)
+     */
+    protected open val setMetadata = true
+
+    /**
+     * Writes the object and sets who created and changed it.
+     * The change time is written as null, i.e. the server time (@ServerTimestamp).
+     * set() reads the object at once and stores it internally, so afterwards it gets
+     * the device time again, shown until the server time is read.
+     */
+    private fun write(obj: T, isNew: Boolean): Task<Void> {
+        val document = collectionRef.document(obj.id)
+        if (!setMetadata)
+            return document.set(obj)
+
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
+        if (isNew) {
+            obj.createdAt = Date()
+            obj.createdBy = uid
+        }
+        obj.modifiedBy = uid
+        obj.modifiedAt = null
+        try {
+            return document.set(obj)
+        } finally {
+            obj.modifiedAt = Date()
+        }
     }
 
     /**

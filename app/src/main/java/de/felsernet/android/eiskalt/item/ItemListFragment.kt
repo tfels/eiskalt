@@ -13,7 +13,6 @@ import de.felsernet.android.eiskalt.base.BaseListFragment
 import de.felsernet.android.eiskalt.base.BaseViewHolder
 import de.felsernet.android.eiskalt.base.DisplayItem
 import de.felsernet.android.eiskalt.databinding.FragmentItemListBinding
-import java.util.Date
 
 /**
  * Fragment displaying the list of items in a shopping list.
@@ -74,7 +73,7 @@ class ItemListFragment : BaseListFragment<Item>() {
     // edit the item, a recently deleted one (template) opens as a new item
     fun onClickObject(item: Item) {
         if (item.deletedAt != null)
-            openDetails(item.copy(id = "", quantity = 1, createdAt = Date(), storedAt = Date(), deletedAt = null))
+            openDetails(item.asNewItem().copy(quantity = 1))
         else
             openDetails(item)
     }
@@ -96,13 +95,7 @@ class ItemListFragment : BaseListFragment<Item>() {
 
     // open the details with a copy of the item, saving it creates a new item
     private fun copyItem(item: Item) {
-        val copy = item.copy(
-            id = "",
-            createdAt = Date(),
-            storedAt = Date(),
-            deletedAt = null
-        )
-        openDetails(copy)
+        openDetails(item.asNewItem())
     }
 
     override fun onDestroy() {
