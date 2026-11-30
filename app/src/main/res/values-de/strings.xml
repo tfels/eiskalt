@@ -158,6 +158,7 @@
     <string name="details_comment_hint">Optionaler Kommentar</string>
     <string name="details_icon_label">Symbol:</string>
     <string name="details_save_button">Änderungen speichern</string>
+    <string name="details_cancel_button">Abbrechen</string>
     <string name="details_new_id">Neu</string>
     <!-- Group details: items using the group -->
     <string name="list_loading">Wird geladen…</string>

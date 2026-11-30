@@ -37,6 +37,7 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
     // implementations might override ui element variables to prevent auto detection,
     // or modify in setupSpecificGuiElements to prevent initialization
     protected open var buttonSave: Button? = null
+    protected open var buttonCancel: Button? = null
     protected open var editTextName: EditText? = null
     protected open var textViewId: TextView? = null
     protected open var recyclerViewIcons: RecyclerView? = null
@@ -64,6 +65,7 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
         recyclerViewIcons = recyclerViewIcons ?: view.findViewById(R.id.recyclerViewIcons)
         editTextComment = editTextComment ?: view.findViewById(R.id.editTextComment)
         buttonSave = buttonSave ?: view.findViewById(R.id.buttonSave)
+        buttonCancel = buttonCancel ?: view.findViewById(R.id.buttonCancel)
 
         // let the derived class initialize its ui
         setupSpecificGuiElements(currentObject)
@@ -76,6 +78,10 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
         buttonSave?.setOnClickListener {
             saveChanges()
             // Navigation is handled after successful save
+        }
+        // close without saving, e.g. an item opened from a template that is not needed
+        buttonCancel?.setOnClickListener {
+            findNavController().navigateUp()
         }
 
         // Back (and the up arrow, see MainActivity) saves like the Save button: the screen is only
@@ -113,6 +119,7 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         buttonSave = null
+        buttonCancel = null
         editTextName = null
         textViewId = null
         recyclerViewIcons = null

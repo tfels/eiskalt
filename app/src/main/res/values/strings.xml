@@ -160,6 +160,7 @@
     <string name="details_comment_hint">Optional comment</string>
     <string name="details_icon_label">Icon:</string>
     <string name="details_save_button">Save Changes</string>
+    <string name="details_cancel_button">Cancel</string>
     <string name="details_new_id">New</string>
     <!-- Group details: items using the group -->
     <string name="list_loading">Loading…</string>
