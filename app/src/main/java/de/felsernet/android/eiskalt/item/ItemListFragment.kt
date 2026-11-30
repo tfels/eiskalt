@@ -74,7 +74,7 @@ class ItemListFragment : BaseListFragment<Item>() {
     // edit the item, a recently deleted one (template) opens as a new item
     fun onClickObject(item: Item) {
         if (item.deletedAt != null)
-            openDetails(item.copy(id = "", quantity = 1, createdAt = Date(), deletedAt = null))
+            openDetails(item.copy(id = "", quantity = 1, createdAt = Date(), storedAt = Date(), deletedAt = null))
         else
             openDetails(item)
     }
@@ -99,6 +99,7 @@ class ItemListFragment : BaseListFragment<Item>() {
         val copy = item.copy(
             id = "",
             createdAt = Date(),
+            storedAt = Date(),
             deletedAt = null
         )
         openDetails(copy)

@@ -53,11 +53,22 @@
     <string name="log_close">Schließen</string>
     <string name="log_clear">Leeren</string>
     <!-- Item strings -->
+    <string name="item_product_label">Produkt:</string>
+    <string name="item_product_hint">Produkt eingeben</string>
+    <string name="item_brand_label">Marke:</string>
+    <string name="item_brand_hint">Optionale Marke</string>
+    <string name="item_variant_label">Variante:</string>
+    <string name="item_variant_hint">Optional, z. B. Sorte oder Farbe</string>
     <string name="item_quantity_label">Menge:</string>
     <string name="item_quantity_hint">Menge eingeben</string>
     <string name="item_group_label">Gruppe:</string>
+    <string name="item_stored_label">Eingelagert am:</string>
+    <string name="item_stored_not_set">Nicht gesetzt, zum Auswählen tippen</string>
     <string name="item_created_label">Erstellt:</string>
-    <string name="item_created_not_set">Nicht gesetzt, zum Auswählen tippen</string>
+    <string name="item_created_unknown">Unbekannt</string>
+    <string name="item_modified_label">Geändert:</string>
+    <string name="item_history_by">%1$s von %2$s</string>
+    <string name="item_history_former_member">ehemaligem Mitglied</string>
     <string name="add_item_desc">Neuen Artikel hinzufügen</string>
     <string name="item_new_title">Neuer Artikel</string>
     <string name="item_deleted">Artikel gelöscht</string>
@@ -66,7 +77,7 @@
     <string name="item_groups_load_error">Fehler beim Laden der Gruppen: %1$s</string>
     <!-- messages of the database operations: %1$s = name of the item, %2$s = error -->
     <string name="item_load_error">Fehler beim Laden der Artikel: %1$s</string>
-    <string name="item_name_empty">Der Name des Artikels darf nicht leer sein</string>
+    <string name="item_name_empty">Der Produktname darf nicht leer sein.</string>
     <string name="item_save_error">Fehler beim Speichern des Artikels „%1$s“: %2$s</string>
     <string name="item_delete_done">Artikel „%1$s“ gelöscht</string>
     <string name="item_delete_error">Fehler beim Löschen des Artikels „%1$s“: %2$s</string>
@@ -101,6 +112,11 @@
     <!-- Settings strings -->
     <string name="settings_sync_last_viewed_list">Zuletzt geöffnete Liste in der DB speichern</string>
     <string name="settings_sync_last_viewed_list_description">Auf allen deinen Geräten dieselbe Liste wieder öffnen.</string>
+    <string name="settings_section_account">Einstellungen für alle deine Geräte</string>
+    <string name="settings_section_device">Einstellungen nur für dieses Gerät</string>
+    <string name="settings_item_card_style">Darstellung der Artikel</string>
+    <string name="settings_item_card_style_one_line">Einzeilig</string>
+    <string name="settings_item_card_style_two_lines">Zweizeilig</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_save">Speichern</string>
     <!-- DB Statistics strings -->

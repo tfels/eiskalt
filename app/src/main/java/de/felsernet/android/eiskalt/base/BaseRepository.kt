@@ -2,6 +2,7 @@ package de.felsernet.android.eiskalt.base
 
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
@@ -62,6 +63,9 @@ abstract class BaseRepository<T : BaseDataClass>(
         fun readSource(): Source = if (NetworkMonitor.isOnline.value) Source.DEFAULT else Source.CACHE
     }
 
+    // A server time that is not written yet (e.g. offline) is read as the local estimate instead of null
+    private val serverTimestampBehavior = DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+
     // Firebase Firestore instance
     protected val db = FirebaseFirestore.getInstance()
 
@@ -87,7 +91,7 @@ abstract class BaseRepository<T : BaseDataClass>(
         val querySnapshot = collectionRef.get(readSource()).await()
         readOperations++
         return querySnapshot.documents.mapNotNull { document ->
-            document.toObject(dataClass)
+            document.toObject(dataClass, serverTimestampBehavior)
             // optionally set id from document id?
             //document.toObject(dataClass)?.let { obj ->
             //    setObjectId(obj, document.id)
@@ -156,7 +160,7 @@ abstract class BaseRepository<T : BaseDataClass>(
     open suspend fun getById(objectId: String): T? {
         val doc = collectionRef.document(objectId).get(readSource()).await()
         readOperations++
-        return doc.toObject(dataClass)
+        return doc.toObject(dataClass, serverTimestampBehavior)
     }
 
     /**

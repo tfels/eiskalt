@@ -54,11 +54,22 @@
     <string name="log_close">Close</string>
     <string name="log_clear">Clear</string>
     <!-- Item strings -->
+    <string name="item_product_label">Product:</string>
+    <string name="item_product_hint">Enter product</string>
+    <string name="item_brand_label">Brand:</string>
+    <string name="item_brand_hint">Optional brand</string>
+    <string name="item_variant_label">Variant:</string>
+    <string name="item_variant_hint">Optional, e.g. flavour or colour</string>
     <string name="item_quantity_label">Quantity:</string>
     <string name="item_quantity_hint">Enter quantity</string>
     <string name="item_group_label">Group:</string>
+    <string name="item_stored_label">Stored on:</string>
+    <string name="item_stored_not_set">Not set, tap to choose</string>
     <string name="item_created_label">Created:</string>
-    <string name="item_created_not_set">Not set, tap to choose</string>
+    <string name="item_created_unknown">Unknown</string>
+    <string name="item_modified_label">Modified:</string>
+    <string name="item_history_by">%1$s by %2$s</string>
+    <string name="item_history_former_member">former member</string>
     <string name="add_item_desc">Add new item</string>
     <string name="item_new_title">New Item</string>
     <string name="item_deleted">Item deleted</string>
@@ -67,7 +78,7 @@
     <string name="item_groups_load_error">Error loading groups: %1$s</string>
     <!-- messages of the database operations: %1$s = name of the item, %2$s = error -->
     <string name="item_load_error">Error loading the items: %1$s</string>
-    <string name="item_name_empty">The item name cannot be empty</string>
+    <string name="item_name_empty">The product name cannot be empty.</string>
     <string name="item_save_error">Error saving the item \"%1$s\": %2$s</string>
     <string name="item_delete_done">Item \"%1$s\" deleted successfully</string>
     <string name="item_delete_error">Error deleting the item \"%1$s\": %2$s</string>
@@ -102,6 +113,11 @@
     <!-- Settings strings -->
     <string name="settings_sync_last_viewed_list">Save last opened list in DB</string>
     <string name="settings_sync_last_viewed_list_description">Reopen the same list on all your devices.</string>
+    <string name="settings_section_account">Settings for all your devices</string>
+    <string name="settings_section_device">Settings for this device only</string>
+    <string name="settings_item_card_style">Item display</string>
+    <string name="settings_item_card_style_one_line">One line</string>
+    <string name="settings_item_card_style_two_lines">Two lines</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_save">Save</string>
     <!-- DB Statistics strings -->

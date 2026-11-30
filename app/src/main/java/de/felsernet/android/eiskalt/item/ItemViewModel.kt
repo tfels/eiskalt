@@ -52,18 +52,7 @@ class ItemViewModel(application: Application) : BaseViewModel<Item>(application)
      */
     override fun loadData() {
         super.loadData()
-        viewModelScope.launch {
-            try {
-                val groupRepository = GroupRepository.getInstance()
-                groupMap = groupRepository.getAll().associateBy { it.id }
-                rebuildDisplayList()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                sharedMessageViewModel.showErrorMessage("db", getString(R.string.item_groups_load_error, e.message), e)
-                reloadHouseholdIfAccessDenied(e)
-            }
-        }
+        loadGroups()
         // the folded groups may be changed on another device
         viewModelScope.launch {
             collapsedGroups = UserSettingsRepository.refreshCollapsedGroups(listId)
@@ -78,6 +67,29 @@ class ItemViewModel(application: Application) : BaseViewModel<Item>(application)
                 AppLog.w("db", "Failed to load the recently deleted items", e)
             }
         }
+    }
+
+    private fun loadGroups() {
+        viewModelScope.launch {
+            try {
+                val groupRepository = GroupRepository.getInstance()
+                groupMap = groupRepository.getAll().associateBy { it.id }
+                rebuildDisplayList()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                sharedMessageViewModel.showErrorMessage("db", getString(R.string.item_groups_load_error, e.message), e)
+                reloadHouseholdIfAccessDenied(e)
+            }
+        }
+    }
+
+    // the group may be created after the list was loaded (e.g. via the groups menu): load the groups again,
+    // otherwise the item is shown under "unknown group"
+    override fun onSaved(obj: Item) {
+        val groupId = obj.groupId ?: return
+        if (groupId !in groupMap)
+            loadGroups()
     }
 
     // an item with the name of a recently deleted one exists again: the template is not needed anymore

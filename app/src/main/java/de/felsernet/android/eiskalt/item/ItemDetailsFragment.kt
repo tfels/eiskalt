@@ -15,6 +15,8 @@ import de.felsernet.android.eiskalt.base.BaseDetailsFragment
 import de.felsernet.android.eiskalt.databinding.FragmentItemDetailsBinding
 import de.felsernet.android.eiskalt.group.Group
 import de.felsernet.android.eiskalt.group.GroupRepository
+import de.felsernet.android.eiskalt.household.HouseholdRepository
+import de.felsernet.android.eiskalt.log.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -39,8 +41,8 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
 
     private var groupAdapter: ArrayAdapter<String>? = null
     private lateinit var groups: List<Group>
-    // the creation date shown and chosen in the ui, written to the item when saving
-    private var createdAt: Date? = null
+    // the storage date shown and chosen in the ui, written to the item when saving
+    private var storedAt: Date? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -62,10 +64,15 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
     override fun setupSpecificGuiElements(obj: Item) {
         // Set up UI
         binding.editTextQuantity.setText(obj.quantity.toString())
+        binding.editTextBrand.setText(obj.brand)
+        binding.editTextVariant.setText(obj.variant)
 
-        createdAt = obj.createdAt
-        showCreatedAt()
-        binding.textViewCreatedAt.setOnClickListener { chooseCreatedAt() }
+        storedAt = obj.storedAt
+        showStoredAt()
+        binding.textViewStoredAt.setOnClickListener { chooseStoredAt() }
+
+        showHistory(obj, null)
+        loadMemberNames(obj)
 
         // Load groups and set up spinner
         setupGroupSpinner(obj)
@@ -103,19 +110,60 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
         }
     }
 
-    private fun showCreatedAt() {
-        binding.textViewCreatedAt.text = createdAt?.let { DateFormat.getDateInstance(DateFormat.MEDIUM).format(it) }
-            ?: getString(R.string.item_created_not_set)
+    private fun formatDate(date: Date): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(date)
+
+    // names: uid -> name of the household members, null while not loaded (only the dates are shown)
+    private fun showHistory(obj: Item, names: Map<String, String>?) {
+        // items created before the history existed have no creation date
+        binding.textViewCreatedAt.text = historyText(obj.createdAt, obj.createdBy, names)
+            ?: getString(R.string.item_created_unknown)
+
+        val modified = historyText(obj.modifiedAt, obj.modifiedBy, names)
+        binding.textViewModifiedAt.text = modified
+        val visibility = if (modified != null) View.VISIBLE else View.GONE
+        binding.textViewModifiedAt.visibility = visibility
+        binding.textViewModifiedAtLabel.visibility = visibility
     }
 
-    // choose the creation date, starting with the current one (or today if not set)
-    private fun chooseCreatedAt() {
+    private fun historyText(date: Date?, uid: String?, names: Map<String, String>?): String? {
+        val dateText = date?.let { formatDate(it) } ?: return null
+        if (uid == null || names == null)
+            return dateText
+        val name = names[uid] ?: getString(R.string.item_history_former_member)
+        return getString(R.string.item_history_by, dateText, name)
+    }
+
+    // the names are only additional information: without them the dates are still shown
+    private fun loadMemberNames(obj: Item) {
+        val household = HouseholdRepository.activeHousehold ?: return
+        if (obj.createdBy == null && obj.modifiedBy == null)
+            return
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val names = HouseholdRepository.getMembers(household.id).associate { it.uid to it.name }
+                showHistory(obj, names)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.w("db", "Failed to load the household members", e)
+            }
+        }
+    }
+
+    private fun showStoredAt() {
+        binding.textViewStoredAt.text = storedAt?.let { formatDate(it) }
+            ?: getString(R.string.item_stored_not_set)
+    }
+
+    // choose the storage date, starting with the current one (or today if not set)
+    private fun chooseStoredAt() {
         val calendar = Calendar.getInstance()
-        createdAt?.let { calendar.time = it }
+        storedAt?.let { calendar.time = it }
         DatePickerDialog(requireContext(), { _, year, month, day ->
             calendar.set(year, month, day)
-            createdAt = calendar.time
-            showCreatedAt()
+            storedAt = calendar.time
+            showStoredAt()
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
     }
 
@@ -123,7 +171,9 @@ class ItemDetailsFragment : BaseDetailsFragment<Item>() {
         val updatedQuantityText = binding.editTextQuantity.text.toString().trim()
         val updatedQuantity = updatedQuantityText.toIntOrNull() ?: 0
         obj.quantity = updatedQuantity
-        obj.createdAt = createdAt
+        obj.brand = binding.editTextBrand.text.toString().trim()
+        obj.variant = binding.editTextVariant.text.toString().trim()
+        obj.storedAt = storedAt
 
         // Update the group based on spinner selection
         val selectedPosition = binding.spinnerGroup.selectedItemPosition
