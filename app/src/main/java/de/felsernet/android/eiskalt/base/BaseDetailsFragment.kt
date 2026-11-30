@@ -18,8 +18,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import de.felsernet.android.eiskalt.R
 import de.felsernet.android.eiskalt.common.SharedMessageViewModel
+import de.felsernet.android.eiskalt.household.HouseholdRepository
 import de.felsernet.android.eiskalt.icon.IconSelectorAdapter
+import de.felsernet.android.eiskalt.log.AppLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Base fragment for details screens (add/edit) handling common patterns:
@@ -42,6 +47,9 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
     protected open var textViewId: TextView? = null
     protected open var recyclerViewIcons: RecyclerView? = null
     protected open var editTextComment: EditText? = null
+    protected open var textViewCreatedAt: TextView? = null
+    protected open var textViewModifiedAt: TextView? = null
+    protected open var textViewModifiedAtLabel: TextView? = null
 
     protected open val iconFilePrefix: String = ""
 
@@ -66,6 +74,9 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
         editTextComment = editTextComment ?: view.findViewById(R.id.editTextComment)
         buttonSave = buttonSave ?: view.findViewById(R.id.buttonSave)
         buttonCancel = buttonCancel ?: view.findViewById(R.id.buttonCancel)
+        textViewCreatedAt = textViewCreatedAt ?: view.findViewById(R.id.textViewCreatedAt)
+        textViewModifiedAt = textViewModifiedAt ?: view.findViewById(R.id.textViewModifiedAt)
+        textViewModifiedAtLabel = textViewModifiedAtLabel ?: view.findViewById(R.id.textViewModifiedAtLabel)
 
         // let the derived class initialize its ui
         setupSpecificGuiElements(currentObject)
@@ -75,6 +86,8 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
         textViewId?.text = currentObject.id.ifEmpty { getString(R.string.details_new_id) }
         setupIconSelector()
         editTextComment?.setText(currentObject.comment)
+        showHistory(currentObject, null)
+        loadMemberNames(currentObject)
         buttonSave?.setOnClickListener {
             saveChanges()
             // Navigation is handled after successful save
@@ -124,6 +137,50 @@ abstract class BaseDetailsFragment<T: BaseDataClass> : Fragment() {
         textViewId = null
         recyclerViewIcons = null
         editTextComment = null
+        textViewCreatedAt = null
+        textViewModifiedAt = null
+        textViewModifiedAtLabel = null
+    }
+
+    protected fun formatDate(date: Date): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(date)
+
+    // names: uid -> name of the household members, null while not loaded (only the dates are shown)
+    private fun showHistory(obj: T, names: Map<String, String>?) {
+        // objects created before the history existed have no creation date
+        textViewCreatedAt?.text = historyText(obj.createdAt, obj.createdBy, names)
+            ?: getString(R.string.details_created_unknown)
+
+        val modified = historyText(obj.modifiedAt, obj.modifiedBy, names)
+        textViewModifiedAt?.text = modified
+        val visibility = if (modified != null) View.VISIBLE else View.GONE
+        textViewModifiedAt?.visibility = visibility
+        textViewModifiedAtLabel?.visibility = visibility
+    }
+
+    private fun historyText(date: Date?, uid: String?, names: Map<String, String>?): String? {
+        val dateText = date?.let { formatDate(it) } ?: return null
+        if (uid == null || names == null)
+            return dateText
+        val name = names[uid] ?: getString(R.string.details_history_former_member)
+        return getString(R.string.details_history_by, dateText, name)
+    }
+
+    // the names are only additional information: without them the dates are still shown
+    private fun loadMemberNames(obj: T) {
+        val household = HouseholdRepository.activeHousehold ?: return
+        if (textViewCreatedAt == null || (obj.createdBy == null && obj.modifiedBy == null))
+            return
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val names = HouseholdRepository.getMembers(household.id).associate { it.uid to it.name }
+                showHistory(obj, names)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.w("db", "Failed to load the household members", e)
+            }
+        }
     }
 
     // setup the recyclerView for selecting an item

@@ -64,11 +64,11 @@
     <string name="item_group_label">Gruppe:</string>
     <string name="item_stored_label">Eingelagert am:</string>
     <string name="item_stored_not_set">Nicht gesetzt, zum Auswählen tippen</string>
-    <string name="item_created_label">Erstellt:</string>
-    <string name="item_created_unknown">Unbekannt</string>
-    <string name="item_modified_label">Geändert:</string>
-    <string name="item_history_by">%1$s von %2$s</string>
-    <string name="item_history_former_member">ehemaligem Mitglied</string>
+    <string name="details_created_label">Erstellt:</string>
+    <string name="details_created_unknown">Unbekannt</string>
+    <string name="details_modified_label">Geändert:</string>
+    <string name="details_history_by">%1$s von %2$s</string>
+    <string name="details_history_former_member">ehemaligem Mitglied</string>
     <string name="add_item_desc">Neuen Artikel hinzufügen</string>
     <string name="item_new_title">Neuer Artikel</string>
     <string name="item_deleted">Artikel gelöscht</string>

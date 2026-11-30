@@ -33,7 +33,7 @@ class ListDetailsFragment : BaseDetailsFragment<ListInfo>() {
     override fun getCurrentObject(): ListInfo {
         // Use SafeArgs to get the list argument (nullable for new lists)
         val args = ListDetailsFragmentArgs.fromBundle(requireArguments())
-        return args.dataObject ?: ListInfo()
+        return args.dataObject ?: ListInfo("", itemCount = 0)
     }
 
     override fun setupSpecificGuiElements(obj: ListInfo) {
