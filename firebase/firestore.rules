@@ -121,8 +121,14 @@ service cloud.firestore {
         }
 
         match /items/{itemId} {
-          allow read, update, delete: if isMemberOf(hid);
-          allow create: if isMemberOf(hid) && listExists();
+          // the writer must save their own uid as the last modifier
+          function isModifiedByMe() {
+            return request.resource.data.modifiedBy == request.auth.uid;
+          }
+
+          allow read, delete: if isMemberOf(hid);
+          allow update: if isMemberOf(hid) && isModifiedByMe();
+          allow create: if isMemberOf(hid) && listExists() && isModifiedByMe();
         }
 
         // recently deleted items of the list, offered as templates for new items
