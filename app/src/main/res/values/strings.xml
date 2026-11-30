@@ -67,6 +67,9 @@
     <string name="item_stored_not_set">Not set, tap to choose</string>
     <string name="item_created_label">Created:</string>
     <string name="item_created_unknown">Unknown</string>
+    <string name="item_modified_label">Modified:</string>
+    <string name="item_history_by">%1$s by %2$s</string>
+    <string name="item_history_former_member">former member</string>
     <string name="add_item_desc">Add new item</string>
     <string name="item_new_title">New Item</string>
     <string name="item_deleted">Item deleted</string>

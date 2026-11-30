@@ -235,6 +235,28 @@
             app:layout_constraintTop_toBottomOf="@id/buttonSave" />
 
         <TextView
+            android:id="@+id/textViewModifiedAtLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/item_modified_label"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary_grey"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/textViewModifiedAt"
+            app:layout_constraintBottom_toBottomOf="@id/textViewModifiedAt" />
+
+        <TextView
+            android:id="@+id/textViewModifiedAt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary_grey"
+            app:layout_constraintStart_toEndOf="@id/textViewModifiedAtLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/textViewCreatedAt" />
+
+        <TextView
             android:id="@+id/textViewIdLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -242,7 +264,7 @@
             android:textSize="12sp"
             android:textColor="@color/text_secondary_grey"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/textViewCreatedAt" />
+            app:layout_constraintTop_toBottomOf="@id/textViewModifiedAt" />
 
         <TextView
             android:id="@+id/textViewId"
