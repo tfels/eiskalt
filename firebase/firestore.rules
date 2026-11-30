@@ -110,8 +110,14 @@ service cloud.firestore {
               || (request.auth.uid != uid && isOwnerOf(hid)));
       }
 
+      // lists, items and groups: the writer must save their own uid as the last modifier
+      function isModifiedByMe() {
+        return request.resource.data.modifiedBy == request.auth.uid;
+      }
+
       match /lists/{listId} {
-        allow read, write: if isMemberOf(hid);
+        allow read, delete: if isMemberOf(hid);
+        allow create, update: if isMemberOf(hid) && isModifiedByMe();
 
         // No new entries under a deleted list, e.g. offline changes synced after another member
         // deleted the list; they would be orphans no one sees.
@@ -121,11 +127,6 @@ service cloud.firestore {
         }
 
         match /items/{itemId} {
-          // the writer must save their own uid as the last modifier
-          function isModifiedByMe() {
-            return request.resource.data.modifiedBy == request.auth.uid;
-          }
-
           allow read, delete: if isMemberOf(hid);
           allow update: if isMemberOf(hid) && isModifiedByMe();
           allow create: if isMemberOf(hid) && listExists() && isModifiedByMe();
@@ -139,7 +140,8 @@ service cloud.firestore {
       }
 
       match /groups/{groupId} {
-        allow read, write: if isMemberOf(hid);
+        allow read, delete: if isMemberOf(hid);
+        allow create, update: if isMemberOf(hid) && isModifiedByMe();
       }
     }
 
