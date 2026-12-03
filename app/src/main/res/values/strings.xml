@@ -32,7 +32,7 @@
     <string name="action_invites">Invitations</string>
     <string name="action_invites_count">Invitations (%1$d)</string>
     <string name="action_household">Household</string>
-    <string name="action_changes">Changes since last visit</string>
+    <string name="action_changes">Changes</string>
     <!-- Screen titles (navigation labels) -->
     <string name="title_groups">Groups</string>
     <string name="title_group">Group</string>
@@ -257,7 +257,14 @@
     <string name="fold_button_desc">Fold group</string>
 
     <!-- changes of other members since the last visit -->
-    <string name="changes_title">Changes since your last visit on %1$s</string>
+    <string name="changes_period_last_visit">Since your last visit on %1$s</string>
+    <plurals name="changes_period_days">
+        <item quantity="one">Last day</item>
+        <item quantity="other">Last %1$d days</item>
+    </plurals>
+    <string name="changes_include_own">Include my own changes</string>
+    <string name="changes_loading">Loading…</string>
+    <string name="changes_load_error">Error loading the changes: %1$s</string>
     <string name="changes_none">No changes</string>
     <string name="changes_former_member">A former member</string>
     <string name="changes_list_created">%1$s created the list \"%2$s\"</string>

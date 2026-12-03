@@ -159,8 +159,6 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val changes = HouseholdRepository.loadChangesSinceLastVisit(household)
-                // "Changes since last visit" in the menu
-                invalidateOptionsMenu()
                 // not after the activity was stopped meanwhile (showing would fail)
                 if (changes != null && changes.changes.isNotEmpty() && !supportFragmentManager.isStateSaved)
                     ChangesDialogFragment.show(supportFragmentManager)
@@ -192,7 +190,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         logMenuIndicator.updateMenu(menu)
         menu.findItem(R.id.action_household)?.isVisible = HouseholdRepository.activeHousehold != null
-        menu.findItem(R.id.action_changes)?.isVisible = HouseholdRepository.changesSinceLastVisit != null
+        menu.findItem(R.id.action_changes)?.isVisible = HouseholdRepository.activeHousehold != null
         val inviteCount = HouseholdRepository.myInvites.value.size
         menu.findItem(R.id.action_invites)?.apply {
             isVisible = inviteCount > 0

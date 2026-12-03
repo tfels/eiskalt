@@ -21,7 +21,7 @@
         android:title="@string/action_household"
         android:visible="false"
         app:showAsAction="never" />
-    <!-- only visible after the changes since the last visit were loaded (see MainActivity) -->
+    <!-- only visible while a household is active (see MainActivity) -->
     <item
         android:id="@+id/action_changes"
         android:orderInCategory="100"

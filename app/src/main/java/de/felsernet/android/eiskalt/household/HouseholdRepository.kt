@@ -182,32 +182,37 @@ object HouseholdRepository {
     }
 
     /**
-     * The changes by other members in the active household after the given time, newest first,
-     * based on modifiedAt/modifiedBy. Deleted lists and groups are gone and can't be reported.
+     * The changes in the active household after the given time, newest first.
+     * Based on modifiedAt/modifiedBy, so only the last change of each entry is known.
+     * Deleted lists and groups are gone and can't be reported.
      * Reads the lists and groups, and per list its items and recently deleted items.
      */
-    suspend fun getChangesSince(since: Date): List<HouseholdChange> {
+    suspend fun getChangesSince(since: Date, includeOwn: Boolean = false): List<HouseholdChange> {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
         val changes = mutableListOf<HouseholdChange>()
 
         fun action(createdAt: Date?) =
             if (createdAt?.after(since) == true) HouseholdChange.Action.CREATED else HouseholdChange.Action.MODIFIED
 
         val listRepository = ListRepository()
-        listRepository.getChangedByOthersSince(since).mapTo(changes) {
+        listRepository.getModifiedSince(since).mapTo(changes) {
             HouseholdChange(HouseholdChange.Kind.LIST, action(it.createdAt), it.name, null, it.modifiedAt, it.modifiedBy)
         }
-        GroupRepository.getInstance().getChangedByOthersSince(since).mapTo(changes) {
+        GroupRepository.getInstance().getModifiedSince(since).mapTo(changes) {
             HouseholdChange(HouseholdChange.Kind.GROUP, action(it.createdAt), it.name, null, it.modifiedAt, it.modifiedBy)
         }
         for (listInfo in listRepository.getAll()) {
-            ItemRepository(listInfo).getChangedByOthersSince(since).mapTo(changes) {
+            ItemRepository(listInfo).getModifiedSince(since).mapTo(changes) {
                 HouseholdChange(HouseholdChange.Kind.ITEM, action(it.createdAt), it.name, listInfo.name, it.modifiedAt, it.modifiedBy)
             }
-            DeletedItemRepository(listInfo).getChangedByOthersSince(since).mapTo(changes) {
+            DeletedItemRepository(listInfo).getModifiedSince(since).mapTo(changes) {
                 HouseholdChange(HouseholdChange.Kind.ITEM, HouseholdChange.Action.DELETED, it.name, listInfo.name, it.modifiedAt, it.modifiedBy)
             }
         }
-        return changes.sortedByDescending { it.at }
+        return changes
+            .filter { includeOwn || it.by != uid }
+            .sortedByDescending { it.at }
     }
 
     /**
@@ -222,10 +227,7 @@ object HouseholdRepository {
         changesLoadedFor = household.id
         try {
             val lastVisit = getLastVisit(household.id)
-            val changes = lastVisit?.let {
-                ChangesSinceLastVisit(household.id, it, getChangesSince(it),
-                    getMembers(household.id).associate { member -> member.uid to member.name })
-            }
+            val changes = lastVisit?.let { ChangesSinceLastVisit(household.id, it, getChangesSince(it)) }
             saveLastVisit(household.id)
             loadedChanges = changes
             return changes

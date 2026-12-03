@@ -41,8 +41,7 @@ data class HouseholdChange(
 data class ChangesSinceLastVisit(
     val householdId: String,
     val lastVisit: Date,
-    val changes: List<HouseholdChange>,
-    val memberNames: Map<String, String>    // uid -> name
+    val changes: List<HouseholdChange>
 )
 
 /**

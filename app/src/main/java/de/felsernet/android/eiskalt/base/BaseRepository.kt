@@ -102,16 +102,12 @@ abstract class BaseRepository<T : BaseDataClass>(
     }
 
     /**
-     * The objects changed (or created) by other members after the given time
+     * The objects changed (or created) after the given time
      */
-    suspend fun getChangedByOthersSince(since: Date): List<T> {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid
-            ?: throw IllegalStateException("No user signed in")
+    suspend fun getModifiedSince(since: Date): List<T> {
         val querySnapshot = collectionRef.whereGreaterThan("modifiedAt", since).get(readSource()).await()
         readOperations++
-        return querySnapshot.documents
-            .mapNotNull { it.toObject(dataClass, serverTimestampBehavior) }
-            .filter { it.modifiedBy != uid }
+        return querySnapshot.documents.mapNotNull { it.toObject(dataClass, serverTimestampBehavior) }
     }
 
     /**
