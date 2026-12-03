@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/firestore';
 
 // alice owns household h1, dave is another member of h1,
 // carol owns household h2, bob is signed in but not registered
@@ -539,7 +541,16 @@ describe('change the own membership', () => {
     await assertFails(db.doc(`households/h1/members/${MEMBER}`).update({ extra: 1 }));
   });
 
+  test('member: can save its last visit, only as server time', async () => {
+    const db = signedInAs(MEMBER);
+    const now = firebase.firestore.FieldValue.serverTimestamp();
+    await assertSucceeds(db.doc(`households/h1/members/${MEMBER}`).update({ lastVisit: now }));
+    await assertFails(db.doc(`households/h1/members/${MEMBER}`).update({ lastVisit: new Date(Date.now() - DAY) }));
+  });
+
   test('cannot change the membership of someone else (not even the owner)', async () => {
     await assertFails(signedInAs(OWNER).doc(`households/h1/members/${MEMBER}`).update({ name: 'x' }));
+    await assertFails(signedInAs(OWNER).doc(`households/h1/members/${MEMBER}`)
+      .update({ lastVisit: firebase.firestore.FieldValue.serverTimestamp() }));
   });
 });

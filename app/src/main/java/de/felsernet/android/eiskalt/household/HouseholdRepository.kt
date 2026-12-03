@@ -4,6 +4,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import de.felsernet.android.eiskalt.base.BaseRepository
 import de.felsernet.android.eiskalt.log.AppLog
@@ -19,7 +20,7 @@ import java.util.Date
  * The households of the signed-in user and the active one (the one the app works with).
  *
  *   households/{hid}                 name, createdBy, ownerId
- *   households/{hid}/members/{uid}   uid, name
+ *   households/{hid}/members/{uid}   uid, name, lastVisit
  *
  * The households are found with a collection group query on all memberships with uid == own uid
  * (needs the collection group index on members.uid, see firebase/firestore.indexes.json).
@@ -48,6 +49,7 @@ object HouseholdRepository {
     private const val FIELD_NAME = "name"
     private const val FIELD_OWNER_ID = "ownerId"
     private const val FIELD_CREATED_BY = "createdBy"
+    private const val FIELD_LAST_VISIT = "lastVisit"
 
     // the active household, can be observed (e.g. by the screens waiting for it)
     private val _state = MutableStateFlow<HouseholdState>(HouseholdState.Loading)
@@ -140,6 +142,31 @@ object HouseholdRepository {
         return snapshot.documents
             .map { HouseholdMember(uid = it.id, name = it.getString(FIELD_NAME) ?: it.id) }
             .sortedBy { it.name.lowercase() }
+    }
+
+    /**
+     * When the signed-in user last saw the changes in the household, null if never
+     */
+    suspend fun getLastVisit(householdId: String): Date? {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
+        val snapshot = householdDocument(householdId).collection(COLLECTION_MEMBERS).document(uid)
+            .get(BaseRepository.readSource()).await()
+        BaseRepository.readOperations++
+        return snapshot.getDate(FIELD_LAST_VISIT, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+    }
+
+    /**
+     * Save now (server time) as the last visit of the signed-in user.
+     * Not awaited: offline it is written when the device is online again.
+     */
+    fun saveLastVisit(householdId: String) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
+        householdDocument(householdId).collection(COLLECTION_MEMBERS).document(uid)
+            .update(FIELD_LAST_VISIT, FieldValue.serverTimestamp())
+            .addOnFailureListener { AppLog.e(TAG, "Failed to save the last visit", it) }
+        BaseRepository.writeOperations++
     }
 
     /**
