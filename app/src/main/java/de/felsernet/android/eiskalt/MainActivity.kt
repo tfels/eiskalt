@@ -21,13 +21,17 @@ import de.felsernet.android.eiskalt.common.AuthManager
 import de.felsernet.android.eiskalt.common.NetworkMonitor
 import de.felsernet.android.eiskalt.common.VersionCheckManager
 import de.felsernet.android.eiskalt.databinding.ActivityMainBinding
+import de.felsernet.android.eiskalt.household.ChangesDialogFragment
+import de.felsernet.android.eiskalt.household.Household
 import de.felsernet.android.eiskalt.household.HouseholdRepository
 import de.felsernet.android.eiskalt.household.HouseholdState
 import de.felsernet.android.eiskalt.household.HouseholdSwitchDialogFragment
 import de.felsernet.android.eiskalt.household.InviteDialogFragment
+import de.felsernet.android.eiskalt.log.AppLog
 import de.felsernet.android.eiskalt.log.LogDialogFragment
 import de.felsernet.android.eiskalt.log.LogMenuIndicator
 import de.felsernet.android.eiskalt.settings.AboutDialogFragment
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -89,6 +93,9 @@ class MainActivity : AppCompatActivity() {
                     invalidateOptionsMenu()
                     if (state is HouseholdState.Choose && !invitesPending())
                         HouseholdSwitchDialogFragment.show(supportFragmentManager)
+                    // only online, see loadChangesSinceLastVisit
+                    if (state is HouseholdState.Active && NetworkMonitor.isOnline.value)
+                        showChangesSinceLastVisit(state.household)
                 }
             }
         }
@@ -141,6 +148,22 @@ class MainActivity : AppCompatActivity() {
             resources.getQuantityString(R.plurals.offline_banner_pending, pending, pending)
         else
             getString(R.string.offline_banner)
+    }
+
+    // only additional information: an error is just logged
+    private fun showChangesSinceLastVisit(household: Household) {
+        lifecycleScope.launch {
+            try {
+                val changes = HouseholdRepository.loadChangesSinceLastVisit(household)
+                // not after the activity was stopped meanwhile (showing would fail)
+                if (changes != null && changes.changes.isNotEmpty() && !supportFragmentManager.isStateSaved)
+                    ChangesDialogFragment.show(supportFragmentManager)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.e("household", "Failed to load the changes since the last visit", e)
+            }
+        }
     }
 
     // open invites the user has not postponed with "Later"

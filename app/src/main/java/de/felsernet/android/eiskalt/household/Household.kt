@@ -36,6 +36,16 @@ data class HouseholdChange(
 }
 
 /**
+ * The changes by other members since the last visit to a household
+ */
+data class ChangesSinceLastVisit(
+    val householdId: String,
+    val lastVisit: Date,
+    val changes: List<HouseholdChange>,
+    val memberNames: Map<String, String>    // uid -> name
+)
+
+/**
  * State of the active household (see HouseholdRepository.state)
  */
 sealed class HouseholdState {

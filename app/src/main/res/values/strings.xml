@@ -254,4 +254,15 @@
     <!-- row strings -->
     <string name="row_icon_desc">Icon</string>
     <string name="fold_button_desc">Fold group</string>
+
+    <!-- changes of other members since the last visit -->
+    <string name="changes_title">Changes since your last visit on %1$s</string>
+    <string name="changes_former_member">A former member</string>
+    <string name="changes_list_created">%1$s created the list \"%2$s\"</string>
+    <string name="changes_list_modified">%1$s changed the list \"%2$s\"</string>
+    <string name="changes_group_created">%1$s created the group \"%2$s\"</string>
+    <string name="changes_group_modified">%1$s changed the group \"%2$s\"</string>
+    <string name="changes_item_created">%1$s added \"%2$s\" to \"%3$s\"</string>
+    <string name="changes_item_modified">%1$s changed \"%2$s\" in \"%3$s\"</string>
+    <string name="changes_item_deleted">%1$s deleted \"%2$s\" from \"%3$s\"</string>
 </resources>

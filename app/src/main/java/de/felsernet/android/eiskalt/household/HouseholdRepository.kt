@@ -74,6 +74,14 @@ object HouseholdRepository {
     /** "Later" in the invite dialog: don't show it on its own again until the next start */
     var invitesPostponed = false
 
+    /** The changes since the last visit to the active household, null until loaded */
+    val changesSinceLastVisit: ChangesSinceLastVisit?
+        get() = loadedChanges?.takeIf { it.householdId == activeHousehold?.id }
+    private var loadedChanges: ChangesSinceLastVisit? = null
+
+    // the household the changes are loaded for (once after it became active)
+    private var changesLoadedFor: String? = null
+
     /**
      * Load the households of the signed-in user, sorted by name
      */
@@ -200,6 +208,31 @@ object HouseholdRepository {
             }
         }
         return changes.sortedByDescending { it.at }
+    }
+
+    /**
+     * Once after a household became active: load the changes by other members since the last visit
+     * and save now as the new last visit. Returns null if loaded already or on the first visit.
+     * Call it only online: offline the cache may miss changes, and the last visit would only get
+     * the server time when synced, so the changes made until then would never be shown.
+     */
+    suspend fun loadChangesSinceLastVisit(household: Household): ChangesSinceLastVisit? {
+        if (changesLoadedFor == household.id)
+            return null
+        changesLoadedFor = household.id
+        try {
+            val lastVisit = getLastVisit(household.id)
+            val changes = lastVisit?.let {
+                ChangesSinceLastVisit(household.id, it, getChangesSince(it),
+                    getMembers(household.id).associate { member -> member.uid to member.name })
+            }
+            saveLastVisit(household.id)
+            loadedChanges = changes
+            return changes
+        } catch (e: Exception) {
+            changesLoadedFor = null
+            throw e
+        }
     }
 
     /**
@@ -496,6 +529,8 @@ object HouseholdRepository {
         households = emptyList()
         _myInvites.value = emptyList()
         invitesPostponed = false
+        loadedChanges = null
+        changesLoadedFor = null
         _state.value = HouseholdState.Loading
     }
 

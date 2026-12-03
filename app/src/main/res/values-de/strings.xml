@@ -250,4 +250,15 @@
     <!-- row strings -->
     <string name="row_icon_desc">Symbol</string>
     <string name="fold_button_desc">Gruppe einklappen</string>
+
+    <!-- changes of other members since the last visit -->
+    <string name="changes_title">Änderungen seit deinem letzten Besuch am %1$s</string>
+    <string name="changes_former_member">Ein ehemaliges Mitglied</string>
+    <string name="changes_list_created">%1$s hat die Liste „%2$s“ angelegt</string>
+    <string name="changes_list_modified">%1$s hat die Liste „%2$s“ geändert</string>
+    <string name="changes_group_created">%1$s hat die Gruppe „%2$s“ angelegt</string>
+    <string name="changes_group_modified">%1$s hat die Gruppe „%2$s“ geändert</string>
+    <string name="changes_item_created">%1$s hat „%2$s“ in „%3$s“ angelegt</string>
+    <string name="changes_item_modified">%1$s hat „%2$s“ in „%3$s“ geändert</string>
+    <string name="changes_item_deleted">%1$s hat „%2$s“ aus „%3$s“ gelöscht</string>
 </resources>

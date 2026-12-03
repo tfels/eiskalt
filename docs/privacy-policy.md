@@ -6,7 +6,7 @@
 
 ## Deutsch
 
-Stand: 30.11.2026
+Stand: 03.12.2026
 
 ### Verantwortlicher
 
@@ -28,7 +28,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App), für di
 
 ### Empfänger
 
-Mitglieder eines Haushalts sehen dessen Inhalte und die Namen der anderen Mitglieder. Anmeldung und Speicherung laufen über Google Firebase (Google Ireland Limited, Dublin, Irland). Die Daten werden auf Servern von Google in den USA gespeichert. Die Übermittlung in die USA erfolgt auf Grundlage des EU-US Data Privacy Framework, nach dem Google zertifiziert ist, sowie der EU-Standardvertragsklauseln. Mehr dazu: https://firebase.google.com/support/privacy
+Mitglieder eines Haushalts sehen dessen Inhalte, die Namen der anderen Mitglieder und deren Aktivität im Haushalt. Anmeldung und Speicherung laufen über Google Firebase (Google Ireland Limited, Dublin, Irland). Die Daten werden auf Servern von Google in den USA gespeichert. Die Übermittlung in die USA erfolgt auf Grundlage des EU-US Data Privacy Framework, nach dem Google zertifiziert ist, sowie der EU-Standardvertragsklauseln. Mehr dazu: https://firebase.google.com/support/privacy
 
 ### Speicherdauer und Löschung
 
@@ -42,7 +42,7 @@ Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenü
 
 ## English
 
-Last updated: 30 November 2026
+Last updated: 3 December 2026
 
 ### Controller
 
@@ -64,7 +64,7 @@ Legal basis is Art. 6(1)(b) GDPR (providing the app); for the e-mail address of 
 
 ### Recipients
 
-Members of a household see its content and the names of the other members. Sign-in and storage use Google Firebase (Google Ireland Limited, Dublin, Ireland). Data is stored on Google servers in the USA. The transfer to the USA is based on the EU-US Data Privacy Framework, under which Google is certified, and the EU Standard Contractual Clauses. More: https://firebase.google.com/support/privacy
+Members of a household see its content, the names of the other members and their activity in the household. Sign-in and storage use Google Firebase (Google Ireland Limited, Dublin, Ireland). Data is stored on Google servers in the USA. The transfer to the USA is based on the EU-US Data Privacy Framework, under which Google is certified, and the EU Standard Contractual Clauses. More: https://firebase.google.com/support/privacy
 
 ### Retention and deletion
 
