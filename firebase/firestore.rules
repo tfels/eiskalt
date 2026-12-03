@@ -133,9 +133,11 @@ service cloud.firestore {
         }
 
         // recently deleted items of the list, offered as templates for new items
+        // (the deletion is saved as the last change of the item)
         match /deleted/{itemId} {
-          allow read, update, delete: if isMemberOf(hid);
-          allow create: if isMemberOf(hid) && listExists();
+          allow read, delete: if isMemberOf(hid);
+          allow update: if isMemberOf(hid) && isModifiedByMe();
+          allow create: if isMemberOf(hid) && listExists() && isModifiedByMe();
         }
       }
 

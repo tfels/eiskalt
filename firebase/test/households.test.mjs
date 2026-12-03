@@ -111,7 +111,7 @@ describe('member of the household', () => {
     const db = signedInAs(MEMBER);
     await assertSucceeds(db.doc('households/h1/lists/l1').delete());
     await assertFails(db.doc('households/h1/lists/l1/items/i2').set({ name: 'new', modifiedBy: MEMBER }));
-    await assertFails(db.doc('households/h1/lists/l1/deleted/d2').set({ name: 'new' }));
+    await assertFails(db.doc('households/h1/lists/l1/deleted/d2').set({ name: 'new', modifiedBy: MEMBER }));
     // the remaining entries can still be cleaned up
     await assertSucceeds(db.doc('households/h1/lists/l1/items/i1').delete());
     await assertSucceeds(db.doc('households/h1/lists/l1/deleted/d1').delete());
@@ -128,6 +128,7 @@ describe('member of the household', () => {
   for (const [kind, existing, created] of [
     ['lists', 'households/h1/lists/l1', 'households/h1/lists/l2'],
     ['items', 'households/h1/lists/l1/items/i1', 'households/h1/lists/l1/items/i2'],
+    ['deleted items', 'households/h1/lists/l1/deleted/d1', 'households/h1/lists/l1/deleted/d2'],
     ['groups', 'households/h1/groups/g1', 'households/h1/groups/g2'],
   ]) {
     test(`${kind}: must be saved with the own uid as modifiedBy`, async () => {
@@ -142,11 +143,6 @@ describe('member of the household', () => {
       await assertSucceeds(db.doc(existing).delete());
     });
   }
-
-  test('recently deleted items keep the modifier of the item', async () => {
-    const db = signedInAs(MEMBER);
-    await assertSucceeds(db.doc('households/h1/lists/l1/deleted/d2').set({ name: 'Peas', modifiedBy: OWNER }));
-  });
 });
 
 describe('member of another household', () => {
