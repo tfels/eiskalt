@@ -31,6 +31,7 @@
     <string name="action_invites">Einladungen</string>
     <string name="action_invites_count">Einladungen (%1$d)</string>
     <string name="action_household">Haushalt</string>
+    <string name="action_changes">Änderungen seit letztem Besuch</string>
     <!-- Screen titles (navigation labels) -->
     <string name="title_groups">Gruppen</string>
     <string name="title_group">Gruppe</string>
@@ -253,6 +254,7 @@
 
     <!-- changes of other members since the last visit -->
     <string name="changes_title">Änderungen seit deinem letzten Besuch am %1$s</string>
+    <string name="changes_none">Keine Änderungen</string>
     <string name="changes_former_member">Ein ehemaliges Mitglied</string>
     <string name="changes_list_created">%1$s hat die Liste „%2$s“ angelegt</string>
     <string name="changes_list_modified">%1$s hat die Liste „%2$s“ geändert</string>

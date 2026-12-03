@@ -13,20 +13,20 @@ import java.text.DateFormat
  */
 class ChangesDialogFragment : DialogFragment() {
 
-    private var hasChanges = false
+    private var loaded = false
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val activity = requireActivity()
         // null e.g. after the process was restarted, closed in onStart
         val changes = HouseholdRepository.changesSinceLastVisit
             ?: return AlertDialog.Builder(activity).create()
-        hasChanges = true
+        loaded = true
 
         val dateTime = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
         val message = changes.changes.joinToString("\n\n") { change ->
             val at = change.at?.let { dateTime.format(it) } ?: ""
             "$at\n${describe(change, changes.memberNames)}"
-        }
+        }.ifEmpty { getString(R.string.changes_none) }
 
         return AlertDialog.Builder(activity)
             .setTitle(getString(R.string.changes_title, dateTime.format(changes.lastVisit)))
@@ -37,7 +37,7 @@ class ChangesDialogFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        if (!hasChanges)
+        if (!loaded)
             dismissAllowingStateLoss()
     }
 
