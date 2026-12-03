@@ -102,6 +102,19 @@ abstract class BaseRepository<T : BaseDataClass>(
     }
 
     /**
+     * The objects changed (or created) by other members after the given time
+     */
+    suspend fun getChangedByOthersSince(since: Date): List<T> {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
+        val querySnapshot = collectionRef.whereGreaterThan("modifiedAt", since).get(readSource()).await()
+        readOperations++
+        return querySnapshot.documents
+            .mapNotNull { it.toObject(dataClass, serverTimestampBehavior) }
+            .filter { it.modifiedBy != uid }
+    }
+
+    /**
      * Save an object to the collection
      * If the object has an empty ID, a new document will be created
      * The given obj will contain a valid id after the call

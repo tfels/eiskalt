@@ -1,5 +1,7 @@
 package de.felsernet.android.eiskalt.household
 
+import java.util.Date
+
 /**
  * A household: the lists, items and groups below households/{id} are shared by its members.
  * Parsed by hand from the document (no toObject), so no R8 keep rules are needed.
@@ -17,6 +19,21 @@ data class HouseholdMember(
     val uid: String,
     val name: String
 )
+
+/**
+ * A change by another member in the active household (see HouseholdRepository.getChangesSince)
+ */
+data class HouseholdChange(
+    val kind: Kind,
+    val action: Action,
+    val name: String,
+    val listName: String?,      // for items: the list they are in
+    val at: Date?,
+    val by: String?             // uid
+) {
+    enum class Kind { LIST, GROUP, ITEM }
+    enum class Action { CREATED, MODIFIED, DELETED }
+}
 
 /**
  * State of the active household (see HouseholdRepository.state)

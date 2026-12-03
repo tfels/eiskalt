@@ -7,6 +7,10 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import de.felsernet.android.eiskalt.base.BaseRepository
+import de.felsernet.android.eiskalt.group.GroupRepository
+import de.felsernet.android.eiskalt.inventory.ListRepository
+import de.felsernet.android.eiskalt.item.DeletedItemRepository
+import de.felsernet.android.eiskalt.item.ItemRepository
 import de.felsernet.android.eiskalt.log.AppLog
 import de.felsernet.android.eiskalt.settings.UserSettingsRepository
 import kotlinx.coroutines.CancellationException
@@ -167,6 +171,35 @@ object HouseholdRepository {
             .update(FIELD_LAST_VISIT, FieldValue.serverTimestamp())
             .addOnFailureListener { AppLog.e(TAG, "Failed to save the last visit", it) }
         BaseRepository.writeOperations++
+    }
+
+    /**
+     * The changes by other members in the active household after the given time, newest first,
+     * based on modifiedAt/modifiedBy. Deleted lists and groups are gone and can't be reported.
+     * Reads the lists and groups, and per list its items and recently deleted items.
+     */
+    suspend fun getChangesSince(since: Date): List<HouseholdChange> {
+        val changes = mutableListOf<HouseholdChange>()
+
+        fun action(createdAt: Date?) =
+            if (createdAt?.after(since) == true) HouseholdChange.Action.CREATED else HouseholdChange.Action.MODIFIED
+
+        val listRepository = ListRepository()
+        listRepository.getChangedByOthersSince(since).mapTo(changes) {
+            HouseholdChange(HouseholdChange.Kind.LIST, action(it.createdAt), it.name, null, it.modifiedAt, it.modifiedBy)
+        }
+        GroupRepository.getInstance().getChangedByOthersSince(since).mapTo(changes) {
+            HouseholdChange(HouseholdChange.Kind.GROUP, action(it.createdAt), it.name, null, it.modifiedAt, it.modifiedBy)
+        }
+        for (listInfo in listRepository.getAll()) {
+            ItemRepository(listInfo).getChangedByOthersSince(since).mapTo(changes) {
+                HouseholdChange(HouseholdChange.Kind.ITEM, action(it.createdAt), it.name, listInfo.name, it.modifiedAt, it.modifiedBy)
+            }
+            DeletedItemRepository(listInfo).getChangedByOthersSince(since).mapTo(changes) {
+                HouseholdChange(HouseholdChange.Kind.ITEM, HouseholdChange.Action.DELETED, it.name, listInfo.name, it.modifiedAt, it.modifiedBy)
+            }
+        }
+        return changes.sortedByDescending { it.at }
     }
 
     /**
