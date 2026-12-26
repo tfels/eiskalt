@@ -33,12 +33,12 @@ class ChangesDialogFragment : DialogFragment() {
         // the periods in days, 0 = since the last visit (only if it is known: not on the first visit or offline)
         val lastVisit = HouseholdRepository.changesSinceLastVisit?.lastVisit
         val periods = listOfNotNull(lastVisit?.let { 0 }, 1, 7, 30)
-        binding.spinnerPeriod.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item,
+        binding.spinnerPeriod.adapter = ArrayAdapter(requireContext(), R.layout.item_spinner_two_lines,
             periods.map { days ->
                 if (days == 0 && lastVisit != null) getString(R.string.changes_period_last_visit, dateTime.format(lastVisit))
                 else resources.getQuantityString(R.plurals.changes_period_days, days, days)
             }
-        ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        ).apply { setDropDownViewResource(R.layout.item_spinner_two_lines) }
 
         // the spinner reports its first selection itself, this loads the changes initially
         fun reload() {

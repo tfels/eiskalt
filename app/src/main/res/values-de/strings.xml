@@ -253,7 +253,7 @@
     <string name="fold_button_desc">Gruppe einklappen</string>
 
     <!-- changes of other members since the last visit -->
-    <string name="changes_period_last_visit">Seit deinem letzten Besuch am %1$s</string>
+    <string name="changes_period_last_visit">Seit deinem letzten Besuch\nam %1$s</string>
     <plurals name="changes_period_days">
         <item quantity="one">Letzter Tag</item>
         <item quantity="other">Letzte %1$d Tage</item>

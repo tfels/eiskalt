@@ -257,7 +257,7 @@
     <string name="fold_button_desc">Fold group</string>
 
     <!-- changes of other members since the last visit -->
-    <string name="changes_period_last_visit">Since your last visit on %1$s</string>
+    <string name="changes_period_last_visit">Since your last visit\non %1$s</string>
     <plurals name="changes_period_days">
         <item quantity="one">Last day</item>
         <item quantity="other">Last %1$d days</item>
