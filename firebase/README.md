@@ -131,7 +131,7 @@ The tests in `test/` run on the Firestore emulator with the demo project `demo-e
 npm run test:rules
 ```
 
-The emulator needs Java 21 or newer on the `PATH`.
+The emulator needs Java 25 or newer on the `PATH` (required by firebase-tools 16).
 The tests also run in CI (`.github/workflows/firestore-rules.yml`) when something in `firebase/` changes.
 
 In addition, the **Rules Playground** in the console (Firestore → Rules) can simulate single requests.
