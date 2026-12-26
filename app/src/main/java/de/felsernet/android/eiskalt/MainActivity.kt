@@ -70,9 +70,13 @@ class MainActivity : AppCompatActivity() {
 
         // Load the household of the user after signing in (the lists wait for it), then clean up
         // the expired invites of the user's households,
-        // and the invites for the user, forget them after signing out
+        // and the invites for the user, forget them after signing out.
+        // Not again when the activity is recreated (e.g. rotated) with an active household: loading
+        // sets the state to Loading, the screens still loading their data would lose the household.
         AuthManager.authState.observe(this) { authState ->
             if (authState is AuthManager.AuthState.Authenticated) {
+                if (HouseholdRepository.state.value is HouseholdState.Active)
+                    return@observe
                 lifecycleScope.launch {
                     HouseholdRepository.loadActiveHousehold()
                     HouseholdRepository.deleteExpiredInvites()
