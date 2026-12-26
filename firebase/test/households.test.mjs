@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/firestore';
 
 // alice owns household h1, dave is another member of h1,
 // carol owns household h2, bob is signed in but not registered
@@ -111,7 +113,7 @@ describe('member of the household', () => {
     const db = signedInAs(MEMBER);
     await assertSucceeds(db.doc('households/h1/lists/l1').delete());
     await assertFails(db.doc('households/h1/lists/l1/items/i2').set({ name: 'new', modifiedBy: MEMBER }));
-    await assertFails(db.doc('households/h1/lists/l1/deleted/d2').set({ name: 'new' }));
+    await assertFails(db.doc('households/h1/lists/l1/deleted/d2').set({ name: 'new', modifiedBy: MEMBER }));
     // the remaining entries can still be cleaned up
     await assertSucceeds(db.doc('households/h1/lists/l1/items/i1').delete());
     await assertSucceeds(db.doc('households/h1/lists/l1/deleted/d1').delete());
@@ -128,6 +130,7 @@ describe('member of the household', () => {
   for (const [kind, existing, created] of [
     ['lists', 'households/h1/lists/l1', 'households/h1/lists/l2'],
     ['items', 'households/h1/lists/l1/items/i1', 'households/h1/lists/l1/items/i2'],
+    ['deleted items', 'households/h1/lists/l1/deleted/d1', 'households/h1/lists/l1/deleted/d2'],
     ['groups', 'households/h1/groups/g1', 'households/h1/groups/g2'],
   ]) {
     test(`${kind}: must be saved with the own uid as modifiedBy`, async () => {
@@ -142,11 +145,6 @@ describe('member of the household', () => {
       await assertSucceeds(db.doc(existing).delete());
     });
   }
-
-  test('recently deleted items keep the modifier of the item', async () => {
-    const db = signedInAs(MEMBER);
-    await assertSucceeds(db.doc('households/h1/lists/l1/deleted/d2').set({ name: 'Peas', modifiedBy: OWNER }));
-  });
 });
 
 describe('member of another household', () => {
@@ -543,7 +541,16 @@ describe('change the own membership', () => {
     await assertFails(db.doc(`households/h1/members/${MEMBER}`).update({ extra: 1 }));
   });
 
+  test('member: can save its last visit, only as server time', async () => {
+    const db = signedInAs(MEMBER);
+    const now = firebase.firestore.FieldValue.serverTimestamp();
+    await assertSucceeds(db.doc(`households/h1/members/${MEMBER}`).update({ lastVisit: now }));
+    await assertFails(db.doc(`households/h1/members/${MEMBER}`).update({ lastVisit: new Date(Date.now() - DAY) }));
+  });
+
   test('cannot change the membership of someone else (not even the owner)', async () => {
     await assertFails(signedInAs(OWNER).doc(`households/h1/members/${MEMBER}`).update({ name: 'x' }));
+    await assertFails(signedInAs(OWNER).doc(`households/h1/members/${MEMBER}`)
+      .update({ lastVisit: firebase.firestore.FieldValue.serverTimestamp() }));
   });
 });

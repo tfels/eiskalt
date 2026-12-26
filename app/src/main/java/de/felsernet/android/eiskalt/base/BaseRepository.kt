@@ -102,6 +102,15 @@ abstract class BaseRepository<T : BaseDataClass>(
     }
 
     /**
+     * The objects changed (or created) after the given time
+     */
+    suspend fun getModifiedSince(since: Date): List<T> {
+        val querySnapshot = collectionRef.whereGreaterThan("modifiedAt", since).get(readSource()).await()
+        readOperations++
+        return querySnapshot.documents.mapNotNull { it.toObject(dataClass, serverTimestampBehavior) }
+    }
+
+    /**
      * Save an object to the collection
      * If the object has an empty ID, a new document will be created
      * The given obj will contain a valid id after the call
@@ -140,11 +149,6 @@ abstract class BaseRepository<T : BaseDataClass>(
     }
 
     /**
-     * Whether saving sets who created and changed the object (see write)
-     */
-    protected open val setMetadata = true
-
-    /**
      * Writes the object and sets who created and changed it.
      * The change time is written as null, i.e. the server time (@ServerTimestamp).
      * set() reads the object at once and stores it internally, so afterwards it gets
@@ -152,9 +156,6 @@ abstract class BaseRepository<T : BaseDataClass>(
      */
     private fun write(obj: T, isNew: Boolean): Task<Void> {
         val document = collectionRef.document(obj.id)
-        if (!setMetadata)
-            return document.set(obj)
-
         val uid = FirebaseAuth.getInstance().currentUser?.uid
             ?: throw IllegalStateException("No user signed in")
         if (isNew) {

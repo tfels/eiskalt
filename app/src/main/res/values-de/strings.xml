@@ -31,6 +31,7 @@
     <string name="action_invites">Einladungen</string>
     <string name="action_invites_count">Einladungen (%1$d)</string>
     <string name="action_household">Haushalt</string>
+    <string name="action_changes">Änderungen</string>
     <!-- Screen titles (navigation labels) -->
     <string name="title_groups">Gruppen</string>
     <string name="title_group">Gruppe</string>
@@ -250,4 +251,23 @@
     <!-- row strings -->
     <string name="row_icon_desc">Symbol</string>
     <string name="fold_button_desc">Gruppe einklappen</string>
+
+    <!-- changes of other members since the last visit -->
+    <string name="changes_period_last_visit">Seit deinem letzten Besuch\nam %1$s</string>
+    <plurals name="changes_period_days">
+        <item quantity="one">Letzter Tag</item>
+        <item quantity="other">Letzte %1$d Tage</item>
+    </plurals>
+    <string name="changes_include_own">Eigene Änderungen anzeigen</string>
+    <string name="changes_loading">Wird geladen…</string>
+    <string name="changes_load_error">Fehler beim Laden der Änderungen: %1$s</string>
+    <string name="changes_none">Keine Änderungen</string>
+    <string name="changes_former_member">Ein ehemaliges Mitglied</string>
+    <string name="changes_list_created">%1$s hat die Liste „%2$s“ angelegt</string>
+    <string name="changes_list_modified">%1$s hat die Liste „%2$s“ geändert</string>
+    <string name="changes_group_created">%1$s hat die Gruppe „%2$s“ angelegt</string>
+    <string name="changes_group_modified">%1$s hat die Gruppe „%2$s“ geändert</string>
+    <string name="changes_item_created">%1$s hat „%2$s“ in „%3$s“ angelegt</string>
+    <string name="changes_item_modified">%1$s hat „%2$s“ in „%3$s“ geändert</string>
+    <string name="changes_item_deleted">%1$s hat „%2$s“ aus „%3$s“ gelöscht</string>
 </resources>

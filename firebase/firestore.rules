@@ -97,10 +97,13 @@ service cloud.firestore {
                && getAfter(/databases/$(database)/documents/households/$(hid)).data.ownerId == uid)
               || isValidInvite(hid, request.resource.data.get('inviteId', '')));
 
-        // members can change their own name
+        // members can change their own name and save their last visit (only as server time,
+        // the changes of the others since then are shown)
         allow update: if request.auth != null && request.auth.uid == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
-          && isValidName(request.resource.data.name);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastVisit'])
+          && isValidName(request.resource.data.name)
+          && (!('lastVisit' in request.resource.data.diff(resource.data).affectedKeys())
+              || request.resource.data.lastVisit == request.time);
 
         // leave (not the owner, it has to hand over the ownership first or delete the household
         // in the same batch), or removed by the owner
@@ -133,9 +136,11 @@ service cloud.firestore {
         }
 
         // recently deleted items of the list, offered as templates for new items
+        // (the deletion is saved as the last change of the item)
         match /deleted/{itemId} {
-          allow read, update, delete: if isMemberOf(hid);
-          allow create: if isMemberOf(hid) && listExists();
+          allow read, delete: if isMemberOf(hid);
+          allow update: if isMemberOf(hid) && isModifiedByMe();
+          allow create: if isMemberOf(hid) && listExists() && isModifiedByMe();
         }
       }
 

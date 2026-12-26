@@ -4,8 +4,13 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import de.felsernet.android.eiskalt.base.BaseRepository
+import de.felsernet.android.eiskalt.group.GroupRepository
+import de.felsernet.android.eiskalt.inventory.ListRepository
+import de.felsernet.android.eiskalt.item.DeletedItemRepository
+import de.felsernet.android.eiskalt.item.ItemRepository
 import de.felsernet.android.eiskalt.log.AppLog
 import de.felsernet.android.eiskalt.settings.UserSettingsRepository
 import kotlinx.coroutines.CancellationException
@@ -19,7 +24,7 @@ import java.util.Date
  * The households of the signed-in user and the active one (the one the app works with).
  *
  *   households/{hid}                 name, createdBy, ownerId
- *   households/{hid}/members/{uid}   uid, name
+ *   households/{hid}/members/{uid}   uid, name, lastVisit
  *
  * The households are found with a collection group query on all memberships with uid == own uid
  * (needs the collection group index on members.uid, see firebase/firestore.indexes.json).
@@ -48,6 +53,7 @@ object HouseholdRepository {
     private const val FIELD_NAME = "name"
     private const val FIELD_OWNER_ID = "ownerId"
     private const val FIELD_CREATED_BY = "createdBy"
+    private const val FIELD_LAST_VISIT = "lastVisit"
 
     // the active household, can be observed (e.g. by the screens waiting for it)
     private val _state = MutableStateFlow<HouseholdState>(HouseholdState.Loading)
@@ -67,6 +73,14 @@ object HouseholdRepository {
 
     /** "Later" in the invite dialog: don't show it on its own again until the next start */
     var invitesPostponed = false
+
+    /** The changes since the last visit to the active household, null until loaded */
+    val changesSinceLastVisit: ChangesSinceLastVisit?
+        get() = loadedChanges?.takeIf { it.householdId == activeHousehold?.id }
+    private var loadedChanges: ChangesSinceLastVisit? = null
+
+    // the household the changes are loaded for (once after it became active)
+    private var changesLoadedFor: String? = null
 
     /**
      * Load the households of the signed-in user, sorted by name
@@ -140,6 +154,87 @@ object HouseholdRepository {
         return snapshot.documents
             .map { HouseholdMember(uid = it.id, name = it.getString(FIELD_NAME) ?: it.id) }
             .sortedBy { it.name.lowercase() }
+    }
+
+    /**
+     * When the signed-in user last saw the changes in the household, null if never
+     */
+    suspend fun getLastVisit(householdId: String): Date? {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
+        val snapshot = householdDocument(householdId).collection(COLLECTION_MEMBERS).document(uid)
+            .get(BaseRepository.readSource()).await()
+        BaseRepository.readOperations++
+        return snapshot.getDate(FIELD_LAST_VISIT, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+    }
+
+    /**
+     * Save now (server time) as the last visit of the signed-in user.
+     * Not awaited: offline it is written when the device is online again.
+     */
+    fun saveLastVisit(householdId: String) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
+        householdDocument(householdId).collection(COLLECTION_MEMBERS).document(uid)
+            .update(FIELD_LAST_VISIT, FieldValue.serverTimestamp())
+            .addOnFailureListener { AppLog.e(TAG, "Failed to save the last visit", it) }
+        BaseRepository.writeOperations++
+    }
+
+    /**
+     * The changes in the active household after the given time, newest first.
+     * Based on modifiedAt/modifiedBy, so only the last change of each entry is known.
+     * Deleted lists and groups are gone and can't be reported.
+     * Reads the lists and groups, and per list its items and recently deleted items.
+     */
+    suspend fun getChangesSince(since: Date, includeOwn: Boolean = false): List<HouseholdChange> {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+            ?: throw IllegalStateException("No user signed in")
+        val changes = mutableListOf<HouseholdChange>()
+
+        fun action(createdAt: Date?) =
+            if (createdAt?.after(since) == true) HouseholdChange.Action.CREATED else HouseholdChange.Action.MODIFIED
+
+        val listRepository = ListRepository()
+        listRepository.getModifiedSince(since).mapTo(changes) {
+            HouseholdChange(HouseholdChange.Kind.LIST, action(it.createdAt), it.name, null, it.modifiedAt, it.modifiedBy)
+        }
+        GroupRepository.getInstance().getModifiedSince(since).mapTo(changes) {
+            HouseholdChange(HouseholdChange.Kind.GROUP, action(it.createdAt), it.name, null, it.modifiedAt, it.modifiedBy)
+        }
+        for (listInfo in listRepository.getAll()) {
+            ItemRepository(listInfo).getModifiedSince(since).mapTo(changes) {
+                HouseholdChange(HouseholdChange.Kind.ITEM, action(it.createdAt), it.name, listInfo.name, it.modifiedAt, it.modifiedBy)
+            }
+            DeletedItemRepository(listInfo).getModifiedSince(since).mapTo(changes) {
+                HouseholdChange(HouseholdChange.Kind.ITEM, HouseholdChange.Action.DELETED, it.name, listInfo.name, it.modifiedAt, it.modifiedBy)
+            }
+        }
+        return changes
+            .filter { includeOwn || it.by != uid }
+            .sortedByDescending { it.at }
+    }
+
+    /**
+     * Once after a household became active: load the changes by other members since the last visit
+     * and save now as the new last visit. Returns null if loaded already or on the first visit.
+     * Call it only online: offline the cache may miss changes, and the last visit would only get
+     * the server time when synced, so the changes made until then would never be shown.
+     */
+    suspend fun loadChangesSinceLastVisit(household: Household): ChangesSinceLastVisit? {
+        if (changesLoadedFor == household.id)
+            return null
+        changesLoadedFor = household.id
+        try {
+            val lastVisit = getLastVisit(household.id)
+            val changes = lastVisit?.let { ChangesSinceLastVisit(household.id, it, getChangesSince(it)) }
+            saveLastVisit(household.id)
+            loadedChanges = changes
+            return changes
+        } catch (e: Exception) {
+            changesLoadedFor = null
+            throw e
+        }
     }
 
     /**
@@ -436,6 +531,8 @@ object HouseholdRepository {
         households = emptyList()
         _myInvites.value = emptyList()
         invitesPostponed = false
+        loadedChanges = null
+        changesLoadedFor = null
         _state.value = HouseholdState.Loading
     }
 

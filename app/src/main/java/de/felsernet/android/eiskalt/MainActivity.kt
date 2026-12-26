@@ -21,13 +21,17 @@ import de.felsernet.android.eiskalt.common.AuthManager
 import de.felsernet.android.eiskalt.common.NetworkMonitor
 import de.felsernet.android.eiskalt.common.VersionCheckManager
 import de.felsernet.android.eiskalt.databinding.ActivityMainBinding
+import de.felsernet.android.eiskalt.household.ChangesDialogFragment
+import de.felsernet.android.eiskalt.household.Household
 import de.felsernet.android.eiskalt.household.HouseholdRepository
 import de.felsernet.android.eiskalt.household.HouseholdState
 import de.felsernet.android.eiskalt.household.HouseholdSwitchDialogFragment
 import de.felsernet.android.eiskalt.household.InviteDialogFragment
+import de.felsernet.android.eiskalt.log.AppLog
 import de.felsernet.android.eiskalt.log.LogDialogFragment
 import de.felsernet.android.eiskalt.log.LogMenuIndicator
 import de.felsernet.android.eiskalt.settings.AboutDialogFragment
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -66,9 +70,13 @@ class MainActivity : AppCompatActivity() {
 
         // Load the household of the user after signing in (the lists wait for it), then clean up
         // the expired invites of the user's households,
-        // and the invites for the user, forget them after signing out
+        // and the invites for the user, forget them after signing out.
+        // Not again when the activity is recreated (e.g. rotated) with an active household: loading
+        // sets the state to Loading, the screens still loading their data would lose the household.
         AuthManager.authState.observe(this) { authState ->
             if (authState is AuthManager.AuthState.Authenticated) {
+                if (HouseholdRepository.state.value is HouseholdState.Active)
+                    return@observe
                 lifecycleScope.launch {
                     HouseholdRepository.loadActiveHousehold()
                     HouseholdRepository.deleteExpiredInvites()
@@ -89,6 +97,9 @@ class MainActivity : AppCompatActivity() {
                     invalidateOptionsMenu()
                     if (state is HouseholdState.Choose && !invitesPending())
                         HouseholdSwitchDialogFragment.show(supportFragmentManager)
+                    // only online, see loadChangesSinceLastVisit
+                    if (state is HouseholdState.Active && NetworkMonitor.isOnline.value)
+                        showChangesSinceLastVisit(state.household)
                 }
             }
         }
@@ -143,6 +154,22 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.offline_banner)
     }
 
+    // only additional information: an error is just logged
+    private fun showChangesSinceLastVisit(household: Household) {
+        lifecycleScope.launch {
+            try {
+                val changes = HouseholdRepository.loadChangesSinceLastVisit(household)
+                // not after the activity was stopped meanwhile (showing would fail)
+                if (changes != null && changes.changes.isNotEmpty() && !supportFragmentManager.isStateSaved)
+                    ChangesDialogFragment.show(supportFragmentManager)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.e("household", "Failed to load the changes since the last visit", e)
+            }
+        }
+    }
+
     // open invites the user has not postponed with "Later"
     private fun invitesPending() =
         HouseholdRepository.myInvites.value.isNotEmpty() && !HouseholdRepository.invitesPostponed
@@ -163,6 +190,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         logMenuIndicator.updateMenu(menu)
         menu.findItem(R.id.action_household)?.isVisible = HouseholdRepository.activeHousehold != null
+        menu.findItem(R.id.action_changes)?.isVisible = HouseholdRepository.activeHousehold != null
         val inviteCount = HouseholdRepository.myInvites.value.size
         menu.findItem(R.id.action_invites)?.apply {
             isVisible = inviteCount > 0
@@ -186,6 +214,10 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.action_household -> {
                 navController.navigate(R.id.HouseholdFragment)
+                true
+            }
+            R.id.action_changes -> {
+                ChangesDialogFragment.show(supportFragmentManager)
                 true
             }
             R.id.action_groups -> {
