@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+<defs><linearGradient id="stick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B5651D"/><stop offset="0.55" stop-color="#8F4513"/><stop offset="1" stop-color="#6B2F0C"/></linearGradient></defs>
+<g transform="rotate(-42 64 64)">
+<path fill="url(#stick)" d="M2 65C2 50 16 45 34 44C54 42 76 42 94 44C112 45 126 50 126 65C126 79 112 84 94 85C76 87 54 87 34 85C16 84 2 79 2 65Z"/>
+<path fill="#E9B872" d="M26 62C40 53 88 53 102 62C88 71 40 71 26 62Z"/>
+<path fill="#F8DDAA" d="M34 62C48 57 80 57 94 62C80 66 48 66 34 62Z"/>
+<path fill="#D98A45" opacity="0.7" d="M18 54C30 48 56 47 74 47.5C56 49 34 51 20 57Z"/>
+<rect x="22" y="68" width="5" height="4" rx="1" transform="rotate(20 22 68)" fill="#FFFFFF"/><rect x="34" y="74" width="5" height="4" rx="1" transform="rotate(-15 34 74)" fill="#FFFFFF"/><rect x="48" y="74" width="5" height="4" rx="1" transform="rotate(30 48 74)" fill="#FFFFFF"/><rect x="61" y="76" width="5" height="4" rx="1" transform="rotate(5 61 76)" fill="#FFFFFF"/><rect x="75" y="74" width="5" height="4" rx="1" transform="rotate(-25 75 74)" fill="#FFFFFF"/><rect x="89" y="73" width="5" height="4" rx="1" transform="rotate(15 89 73)" fill="#FFFFFF"/><rect x="102" y="67" width="5" height="4" rx="1" transform="rotate(-10 102 67)" fill="#FFFFFF"/><rect x="84" y="48" width="5" height="4" rx="1" transform="rotate(20 84 48)" fill="#FFFFFF"/><rect x="99" y="51" width="5" height="4" rx="1" transform="rotate(-20 99 51)" fill="#FFFFFF"/><rect x="68" y="47" width="5" height="4" rx="1" transform="rotate(10 68 47)" fill="#FFFFFF"/>
+</g>
+</svg>
