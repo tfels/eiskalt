@@ -25,6 +25,7 @@ households/{hid}
     uid:      "<uid>"                 // needed for the collection group query
     name:     "<display name>"
     inviteId: "<inviteId>"            // only if joined with an invite
+    lastVisit: <server timestamp>     // to show the changes since then
   lists/{listId}
     items/{itemId}
     deleted/{itemId}                  // recently deleted items (templates for new items)
@@ -40,8 +41,23 @@ members/{uid}                         // global registration
 users/{uid}                           // per-user data, see below
 ```
 
+Lists, items, deleted items and groups also store who created and last changed them:
+
+```
+  createdAt:  <timestamp>
+  createdBy:  "<uid>"
+  modifiedAt: <server timestamp>
+  modifiedBy: "<uid>"
+```
+
+The app sets these fields on every save (`BaseRepository`). The changes since
+the last visit are found with `modifiedAt`, so only the last change of an entry is known.
+
+Icons are stored as the path of the file in the app (e.g. `icons/item_fish.svg`),
+so renaming or removing an icon file affects the existing entries.
+
 `lists/{listId}/deleted` keeps the recently deleted items of a list (same fields as `items`,
-plus `deletedAt`). The app shows them greyed out in a folded group "Recently deleted" at the end
+plus `deletedAt`). The deletion is saved as the last change of the item. The app shows them greyed out in a folded group "Recently deleted" at the end
 of the list; tapping one creates a new item from it. The app keeps only the newest entries and
 deletes the collection together with its list.
 
@@ -55,9 +71,11 @@ The app signs in with Google (Firebase Authentication).
 - Only registered users can create a household; they become its owner and first member.
 - A household, its members, lists, items, deleted items and groups are readable for the members of the household only;
   lists, items, deleted items and groups are also writable by them.
+  Whoever creates or changes one of these must save their own uid as `modifiedBy`.
 - Every member can rename the household and invite others by e-mail.
   Only the owner can hand over the ownership, remove other members and delete the household.
-  Members can change their own name and leave the household (the owner must hand over the ownership first).
+  Members can change their own name, save their last visit (only as the server time)
+  and leave the household (the owner must hand over the ownership first).
 - An invite can be read and deleted by the invited user and by the members of the household.
   It is accepted with a verified e-mail address and used up (deleted) in the same batch as the new membership.
 - The households of a user are found with a collection group query on `members` with `uid == <own uid>`.
