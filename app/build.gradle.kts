@@ -98,6 +98,11 @@ dependencies {
     implementation(libs.coil)
     implementation(libs.coil.svg)
 
+    // only used by other libraries: require a version without known security issues
+    constraints {
+        implementation(libs.guava)
+    }
+
     // Test dependencies
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
