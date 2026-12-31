@@ -43,6 +43,19 @@ or later via **Invitations** in the menu. They can accept it, decline it or deci
 Accepting makes them a member of the household (and registers them, if it is their first household).
 Open invites are shown before the choice of the household.
 
+## Icons
+The app comes with icons for lists, groups and items.
+The scripts in [icon-generation/embedded](icon-generation/embedded) create the food icons and these overviews.
+
+### Lists
+![Icons for lists](icon-generation/embedded/preview/lists.png)
+
+### Groups
+![Icons for groups](icon-generation/embedded/preview/groups.png)
+
+### Items
+![Icons for items](icon-generation/embedded/preview/items.png)
+
 ## Firebase
 The data model, security rules, registration and the Firebase CLI are described in [firebase/README.md](firebase/README.md).
 
