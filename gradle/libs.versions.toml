@@ -22,6 +22,7 @@ lifecycleViewmodelKtx = "2.11.1"
 lifecycleRuntimeKtx = "2.11.1"
 appUpdateKtx = "2.1.0"
 coil = "2.7.0"
+guava = "33.7.2-android"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,6 +46,7 @@ androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecyc
 play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "appUpdateKtx" }
 coil = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
 coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
+guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 # Firebase BOM and modules
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
