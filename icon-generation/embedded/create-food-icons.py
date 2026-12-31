@@ -1,5 +1,5 @@
 """
-Creates the food icons of the app (item_*, group_*, list_bakery) in app/src/main/assets/icons.
+Creates the icons for food and beverages (item_*, group_*, list_bakery) in app/src/main/assets/icons.
 The icons are taken from Noto Emoji, combined from several of them, or drawn here (drawings_*.py).
 
 Usage: python icon-generation/embedded/create-food-icons.py
@@ -8,6 +8,7 @@ The app saves the file name of an icon in the database: don't rename existing ic
 """
 
 from drawings_bakery import LOAF_DEFS, ROLL_DEFS, bakery, loaf, pretzel_stick, roll
+from drawings_beverages import cola, ice_tea, lemonade
 from drawings_convenience import POTATO_DEFS, croquette, wedge, whole_pizza
 from drawings_ice_cream import ice_cream, popsicle
 from noto import download, noto, save_combined, save_noto
@@ -62,8 +63,20 @@ def create_groups():
     save(['group_pizza'], whole_pizza())
 
 
+def create_beverages():
+    save_noto('item_beer', 'beer')
+    save_noto('item_juice', 'juice_box')
+    save(['item_cola'], cola())
+    save(['item_ice_tea'], ice_tea())
+    save(['item_lemonade'], lemonade())
+    save_combined(['group_beverages'],
+                  lemonade('translate(-6 -2) scale(0.72)') + noto('beer', 'translate(46 -2) scale(0.66)')
+                  + cola('translate(0 46) scale(0.65)') + noto('juice_box', 'translate(54 52) scale(0.6)'))
+
+
 if __name__ == '__main__':
     download()
     create_items()
     create_groups()
+    create_beverages()
     save_combined(['list_bakery'], bakery())
