@@ -45,3 +45,4 @@ app/release-signing.properties
 *service-account*.json
 *serviceAccount*.json
 *-firebase-adminsdk-*.json
+__pycache__/
