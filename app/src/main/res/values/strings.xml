@@ -47,6 +47,7 @@
     <string name="about_author">by Tim Felser</string>
     <string name="about_github">Join the project on <a href="https://github.com/tfels/eiskalt/">GitHub</a> and help improve it with your ideas, wishes and experience.</string>
     <string name="about_license">© 2025–2026 Tim Felser\nLicensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a></string>
+    <string name="about_icons">Food icons based on <a href="https://github.com/googlefonts/noto-emoji">Noto Emoji</a> (Apache License 2.0)</string>
     <string name="about_close">Close</string>
     <string name="about_licenses">Open-source licenses</string>
     <!-- Log dialog -->

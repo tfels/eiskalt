@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+<defs><linearGradient id="cola" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A4524"/><stop offset="0.35" stop-color="#5B2811"/><stop offset="1" stop-color="#321206"/></linearGradient></defs>
+<path d="M66 70L82 12L102 6" stroke="#E2483D" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M72 48L74 41M77 30L79 23M88 10L94 8" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+<path fill="#CFE6F0" opacity="0.75" d="M32 22H96L88 117C88 122 84 125 79 125H49C44 125 40 122 40 117Z"/>
+<path fill="url(#cola)" d="M37 38H91L84 114C84 118 81 120 78 120H50C47 120 44 118 44 114Z"/>
+<ellipse cx="64" cy="38" rx="27" ry="4.5" fill="#B06A3C"/>
+<g transform="translate(52 52) rotate(12)"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#FFFFFF" opacity="0.4"/><path d="M-5 4V-5H4" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/></g><g transform="translate(74 58) rotate(-18)"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#FFFFFF" opacity="0.4"/><path d="M-5 4V-5H4" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/></g><g transform="translate(57 76) rotate(30)"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#FFFFFF" opacity="0.4"/><path d="M-5 4V-5H4" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/></g>
+<g fill="#D9A27C" opacity="0.7"><circle cx="72" cy="84" r="2"/><circle cx="66" cy="98" r="1.8"/><circle cx="76" cy="104" r="1.6"/><circle cx="54" cy="104" r="2"/><circle cx="78" cy="76" r="1.5"/></g>
+<path d="M44 46L49 108" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.4"/>
+</svg>
